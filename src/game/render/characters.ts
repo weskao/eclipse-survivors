@@ -26,6 +26,8 @@ import { drawProductionHeroFrame, productionHeroMotionReady, productionHeroPoseR
 import { isSpecializationId } from '../content/heroes'
 import { BOSS_BASE_DRAW_PX, bossPhaseVisualScale, bossFrameLayout, drawProductionBossFrame, drawEs3EnemyDeath } from './es2/production-world'
 import { BOSS_DRAW_CULL_MARGIN } from './es2/boss-phase-layout'
+import { paintLegacyBossArtwork, sampleLegacyBossArtwork } from './legacy-boss-art'
+import { LEGACY_BOSS_WORLD_HEIGHT } from './legacy-boss-motion'
 import { drawBossAttackReference } from './es2/boss-motion-reference'
 import type { BossBodyMotion, BossSnapshot } from '../content/bosses/controller'
 import { drawBossHealthBar, drawEnemyHealthBar, sampleHealthBar, shouldShowHealthBar, type HealthBarMotion, type HealthBarTarget } from './health-bars'
@@ -34,12 +36,15 @@ import { softGlow } from './environment'
 import { cachedMobTint, type MobTintCache } from './tint-cache'
 
 type Drawable = HTMLImageElement | HTMLCanvasElement
-export type BossBodyRenderer = 'pixi-rig' | 'phase-atlas' | 'motion-reference' | 'fallback-sprite'
+export type BossBodyRenderer = 'native-rig' | 'pixi-rig' | 'phase-atlas' | 'motion-reference' | 'fallback-sprite'
 export interface ProductionBossDraw {
   image: HTMLImageElement
   phase: 1 | 2 | 3
   body?: BossBodyMotion
   motion?: { image: HTMLImageElement; snapshot: BossSnapshot }
+  native?: (ctx: Ctx2D, size: number, reduced: boolean) => boolean
+  nativeReady?: boolean
+  nativePaintTop?: () => number | undefined
   rig?: (size: number) => boolean
   /** Only an actually painted DEV candidate can override the preview HUD anchor. */
   qaRigPaintTop?: () => number | undefined
@@ -253,7 +258,7 @@ export function drawMobBody(ctx: Ctx2D, s: GameState, e: Mob, img: Drawable, sx:
 
 const DIMS: Record<string, [number, number]> = {
   knight: [108, 134], ranger: [111, 144], wizard: [117, 147], slime: [87, 75],
-  bat: [114, 92], goblin: [92, 108], golem: [139, 134], warlock: [105, 127], boss: [BOSS_BASE_DRAW_PX, 266],
+  bat: [114, 92], goblin: [92, 108], golem: [139, 134], warlock: [105, 127], boss: [BOSS_BASE_DRAW_PX, LEGACY_BOSS_WORLD_HEIGHT],
 }
 
 /** Identical culling for the depth sort and body painter, including enlarged boss silhouettes. */
@@ -280,6 +285,14 @@ export function peekHeroCanvasTerminalFacing(hero: Hero): HeroCanvasTerminalFaci
 type MobDefeatSource = { atlas: HTMLImageElement } | { fallback: HTMLImageElement | HTMLCanvasElement }
 // A late atlas or base sprite must not replace the first body drawn mid-fall.
 const mobDefeatSources = new WeakMap<Mob, MobDefeatSource>()
+
+function applyOldBossDefeat(ctx: Ctx2D, mob: Mob): void {
+  const alpha = Math.min(1, (mob.deathVisual ?? 0) / (mob.deathVisualTotal ?? .7))
+  ctx.globalAlpha = alpha
+  ctx.translate(mob.kx * (1 - alpha) * 12, (1 - alpha) * 8)
+  ctx.scale(1, .65 + .35 * alpha)
+}
+
 
 export function drawCharacter(
   ctx: Ctx2D, s: GameState, art: Artwork, sprites: Record<string, HTMLCanvasElement>,
@@ -343,12 +356,11 @@ export function drawCharacter(
     ctx.restore()
     return
   }
+  const legacyBossFrame = import.meta.env.VITE_ES5_EDITION === '1' && mob?.type === 'boss' && !productionBoss
+    ? sampleLegacyBossArtwork(art.boss, mob, s.worldClock, reducedMotion) : undefined
   if (mob?.deathVisual && mob.hp <= 0) {
     if (mob.type === 'boss') {
-      const alpha = Math.min(1, mob.deathVisual / (mob.deathVisualTotal ?? .7))
-      ctx.globalAlpha = alpha
-      ctx.translate(mob.kx * (1 - alpha) * 12, (1 - alpha) * 8)
-      ctx.scale(1, .65 + .35 * alpha)
+      if (!productionBoss?.nativeReady && legacyBossFrame?.pose !== 'defeat' && legacyBossFrame?.pose !== 'fall') applyOldBossDefeat(ctx, mob)
     } else if (!reducedMotion) {
       applyEnemyDeathPose(ctx, mob.type, mob.deathVisual, mob.deathVisualTotal ?? .28, mob.kx, mob.ky)
     }
@@ -478,6 +490,7 @@ export function drawCharacter(
   if (tint && source === drawable) ctx.filter = tint // Canvas fallback when tint caching is unavailable.
   let bossMotionPainted = false
   let bossRigPainted = false
+  let bossNativePainted = false
   if (drawable) {
     if (hero && anim) {
       // Original three heroes keep their existing rig and equipment animation.
@@ -521,7 +534,7 @@ export function drawCharacter(
     } else if (mob) {
       // Reuse each authored phase illustration, with one cheap motion transform
       // per visible boss and no added textures or per-frame bitmap allocations.
-      if (mob.type === 'boss' && mob.bossMoving && !reducedMotion) {
+      if (mob.type === 'boss' && mob.bossMoving && !reducedMotion && !productionBoss?.nativeReady && !legacyBossFrame) {
         const rhythm = Math.sin((mob.visualPhase ?? mob.phase) * 1.8)
         if (mob.bossArtId === 'infernal-titan') {
           ctx.translate(0, -Math.abs(rhythm) * 3) // Heavy footsteps.
@@ -542,16 +555,21 @@ export function drawCharacter(
       let nativePainted = false
       if (mob.type === 'boss' && productionBoss) {
         const rigSize = Math.min(sx, sy) * bossPhaseVisualScale(productionBoss.phase)
-        const rigPainted = productionBoss.rig?.(rigSize) ?? false
+        bossNativePainted = productionBoss.native?.(ctx, rigSize, reducedMotion) ?? false
+        if (!bossNativePainted && productionBoss.nativeReady && mob.deathVisual && mob.hp <= 0) applyOldBossDefeat(ctx, mob)
+        const rigPainted = !bossNativePainted && (productionBoss.rig?.(rigSize) ?? false)
         bossRigPainted = rigPainted
-        bossMotionPainted = !rigPainted && !!(productionBoss.motion && drawBossAttackReference(ctx, productionBoss.motion.image, productionBoss.motion.snapshot, Math.min(sx, sy), reducedMotion))
+        bossMotionPainted = bossNativePainted || (!rigPainted && !!(productionBoss.motion && drawBossAttackReference(ctx, productionBoss.motion.image, productionBoss.motion.snapshot, Math.min(sx, sy), reducedMotion)))
         if (!rigPainted && !bossMotionPainted) {
           if (productionBoss.body?.phase === productionBoss.phase)
             applyBossBodyPose(ctx, mob.bossArtId, productionBoss.body, reducedMotion)
           painted = drawProductionBossFrame(ctx, productionBoss.image, productionBoss.phase, sx, sy)
         } else painted = true
-        if (painted) productionBoss.reportRenderer?.(rigPainted ? 'pixi-rig' : bossMotionPainted ? 'motion-reference' : 'phase-atlas',
-          rigPainted ? rigSize : undefined)
+        if (painted) productionBoss.reportRenderer?.(bossNativePainted ? 'native-rig' : rigPainted ? 'pixi-rig' : bossMotionPainted ? 'motion-reference' : 'phase-atlas',
+          bossNativePainted || rigPainted ? rigSize : undefined)
+      } else if (legacyBossFrame) {
+        paintLegacyBossArtwork(ctx, legacyBossFrame, mob)
+        painted = true
       }
       const native = !painted && !reducedMotion && mob.hp > 0 &&
         (import.meta.env.PROD || (import.meta.env.DEV && !!enemyRig))
@@ -599,7 +617,9 @@ export function drawCharacter(
       const base = Math.min(sx, sy)
       const layout = productionBoss && !bossMotionPainted ? bossFrameLayout(productionBoss.image, productionBoss.phase) : undefined
       const growth = productionBoss ? base * (bossPhaseVisualScale(productionBoss.phase) - 1) : 0
-      const measured = import.meta.env.DEV && bossRigPainted ? productionBoss?.qaRigPaintTop?.() : undefined
+      const measured = bossNativePainted ? productionBoss?.nativePaintTop?.()
+        : import.meta.env.DEV && bossRigPainted ? productionBoss?.qaRigPaintTop?.()
+        : legacyBossFrame?.rect.y
       const candidateTop = typeof measured === 'number' && Number.isFinite(measured) ? measured : undefined
       const healthY = candidateTop === undefined ? (layout ? y + 4 + base * layout.bodyTop - 25 : y - sy - 25 - growth)
         : y + candidateTop - 22

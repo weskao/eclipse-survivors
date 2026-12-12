@@ -93,6 +93,7 @@ import { actorPose, createState, currentSceneInfo, resetRun, type Pose } from '.
 import { combatCameraTargetX, step } from './step'
 import { emptyHud, equippedSkillHud, snapshotResultSkills, type GameCommands, type UiState } from './store'
 import { resolveObstacleCollision } from './world'
+import { disposeLegacyBossArtwork, prepareLegacyBossArtwork } from './render/legacy-boss-art'
 import type { AbilityId, ContentEvent, ContentId, EvolutionId, GameHooks, GameMode, GameState, Hero, HeroId, JobId, Mob, MoveInput, Point, Shot, UpgradeId, WorldEvent } from './types'
 
 const TREASURE_AUDIO_TIERS = ['common', 'rare', 'epic', 'legendary', 'cursed'] as const
@@ -386,9 +387,14 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
   const requestedPacks = opts.contentPacks ?? CONTENT_PACKS
   const relicsEnabled = requestedPacks.some(pack => pack.id === 'relics')
   let bossPhaseSerial = 0
+  let prepareNamedBossVisual: (id: BossId) => void = () => {}
   const bosses = requestedPacks.some(pack => pack.id === 'bosses') ? createBossEncounterController({
     emit(event) {
-      if (event.type === 'intro') { ui.bossPhaseReveal = null; audio.prepareBossAttackAudio?.(event.boss) }
+      if (event.type === 'intro') {
+        ui.bossPhaseReveal = null
+        audio.prepareBossAttackAudio?.(event.boss)
+        prepareNamedBossVisual(event.boss)
+      }
       else if (event.type === 'phase' && event.phase !== 1) {
         ui.bossPhaseReveal = { boss: event.boss, phase: event.phase, serial: ++bossPhaseSerial, expiresAt: s.time + (event.phase === 3 ? 2.35 : 1.85) }
         audio.playSfx(event.phase === 3 ? 'boss-phase-3' : 'boss-phase-2', BOSS_PHASE_PALETTE.indexOf(event.boss))
@@ -702,6 +708,7 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
   let lastHapticAt = -Infinity
   let resizeRenderer: () => void = () => {}
   let warmBattleRenderer: () => void = () => {}
+  let prepareLegacyBossVisual: () => void = () => {}
   let evolvedReadiness: Promise<boolean> | undefined
   let evolvedArtReady = false
   let waitingForEvolvedStart = false
@@ -745,6 +752,7 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
   const hooks: GameHooks = {
     ...(opts.diagnosticDamageSources ? { diagnosticDamageSources: true } : {}),
     otherLivingActors: () => factions?.runtime.enemies.length ?? 0,
+    onLegacyBossSpawn: () => prepareLegacyBossVisual(),
     factions: () => factions ?? undefined,
     contactSfx: cue => audio.playSfx(cue),
     sfx: (cue, milestone) => {
@@ -2552,6 +2560,7 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
           : new URLSearchParams(window.location.search).get('es2BossMotionQa') === '1')
         : false,
     )
+    prepareNamedBossVisual = id => { void assets.productionWorld?.namedBosses?.ready(id) }
     let disposeApprovedFactionDefeats: (() => void) | undefined
     let primeFactionDefeatReview: (() => void) | undefined
     if (factions) {
@@ -2569,6 +2578,7 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
         }
       }
     }
+    if (import.meta.env.VITE_ES5_EDITION === '1') prepareLegacyBossVisual = () => prepareLegacyBossArtwork(assets.art.boss)
     let warmed = false
     warmBattleRenderer = () => {
       if (warmed) return
@@ -2672,6 +2682,10 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
       if (pixiVfx === assets.pixiVfx) pixiVfx = undefined
       resizeRenderer = () => {}
       warmBattleRenderer = () => {}
+      prepareLegacyBossVisual = () => {}
+      prepareNamedBossVisual = () => {}
+      if (import.meta.env.VITE_ES5_EDITION === '1') disposeLegacyBossArtwork(assets.art.boss)
+      assets.productionWorld?.namedBosses?.dispose()
       evolvedRendererEpoch++
       campaignEpoch++; campaignTicket=null; campaignBusy=false
       chapterActor?.reset()

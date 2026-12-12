@@ -47,6 +47,7 @@ import { ART_URLS } from '../../../game/art'
 import { tallyStillKey } from '../../shared/number-tally'
 import { FACTION_MASTER_URLS } from '../../../game/render/es2/production-factions'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
+import { resolveLegacyBossPortraitUrl } from '../../../game/render/legacy-boss-art'
 import { t } from '../../../i18n'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import { measureMonsterPortrait } from './monster-portrait-fit'
@@ -103,10 +104,21 @@ watchEffect(onInvalidate => {
   reviewed.value = candidate.value
   void candidate.ready.then(value => { if (live) reviewed.value = value })
 })
+const nativeBossPortrait = shallowRef<{ id: MonsterId; src: string }>()
+watchEffect(onInvalidate => {
+  const id = props.id
+  if (import.meta.env.VITE_ES5_EDITION !== '1' || (id !== 'boss' && !isNamedBoss(id))) return
+  let live = true
+  onInvalidate(() => { live = false })
+  const request = id === 'boss' ? resolveLegacyBossPortraitUrl()
+    : import('../../../game/render/es2/named-boss-native').then(module => module.namedBossPortrait(id))
+  void request.then(src => { if (live && src) nativeBossPortrait.value = { id, src } }).catch(() => { /* Keep the same Boss fallback. */ })
+})
 const portrait = computed<Portrait | undefined>(() => {
   if (reviewed.value && reviewedId.value === props.id) return reviewed.value
   const id = props.id
   if (isEvolvedMonster(id)) return
+  if (nativeBossPortrait.value?.id === id) return { src: nativeBossPortrait.value.src }
   if (isNamedBoss(id)) return { src: WORLD_ART.bosses[id], columns: 3, rows: 1 }
   if (!isFactionMonster(id)) {
     return { src: ART_URLS[id === 'warlock' ? 'wizard' : id] }

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Pin exact retained WebP bytes admitted from the ES4-to-ES5 merge baseline 1f3732961f13313aacf42186be299356d9106e92. This is not a new source-art approval or a PNG-to-WebP provenance assertion.",
+  "assets": {
+    "head": {
+      "file": "webp/celestial-archon-head.webp",
+      "sha256": "2111e8e83e7523a18dbd3c598b1a13f22ee534d6a12f7f498167d65a58c34e7b"
+    },
+    "torso": {
+      "file": "webp/celestial-archon-torso.webp",
+      "sha256": "66fc3e606f201413862dae069be9b5fc81ae2bb230ec55aa2d3f4a0455c56f5b"
+    },
+    "upper-left": {
+      "file": "webp/celestial-archon-upper-left.webp",
+      "sha256": "b9d2fe6ed894de72e74155040f01e3fae2488b26f4c12f7d809f061a128b4304"
+    },
+    "upper-right": {
+      "file": "webp/celestial-archon-upper-right.webp",
+      "sha256": "3151b9af14449608feb1cae0c307f43969aaaef0ce092515e73f5dcf8872fa7a"
+    },
+    "fore-left": {
+      "file": "webp/celestial-archon-fore-left.webp",
+      "sha256": "0de879c79d9289d70ac7727a973b4d34241af94a874f9de80b98a0f15407e5d0"
+    },
+    "fore-right": {
+      "file": "webp/celestial-archon-fore-right.webp",
+      "sha256": "ed305f2c80264739a26d3dd957ed2711eb2f118d48b29f6f9ebc45992e3df33f"
+    },
+    "leg-left": {
+      "file": "webp/celestial-archon-leg-left.webp",
+      "sha256": "2fa0ba53af5ed4b230a37663927bf77304c7d0f58562c2b676456505d0450792"
+    },
+    "leg-right": {
+      "file": "webp/celestial-archon-leg-right.webp",
+      "sha256": "246ae9330de55dd16109ebb47e9a08fbf9686b71270d8e57bbdb9015300ccf7b"
+    }
+  }
+}

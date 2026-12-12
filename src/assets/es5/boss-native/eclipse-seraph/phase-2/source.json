@@ -1,0 +1,30 @@
+{
+  "rigId": "eclipse-seraph/phase-2",
+  "status": "GENERATED_REPAIR_REVIEWED",
+  "sourceKind": "native-generated-transparent",
+  "sourceSheetSHA256": "0fab601814bf4393707c3164cc23fb4deb9fb25247bb962928d4b7e15db80f5d",
+  "sourceSheetPixels": [
+    1254,
+    1254
+  ],
+  "noResample": true,
+  "parts": [
+    {
+      "id": "halo",
+      "webpSHA256": "0ebb27f60be1d56b6f77f39495985432f51f5cba9a4f7d136228d93dcba5b57c",
+      "sourcePixels": [
+        1254,
+        1254
+      ],
+      "alphaBounds": [
+        15,
+        34,
+        1238,
+        1221
+      ]
+    }
+  ],
+  "sourceFile": "src/assets/es5/boss-native/eclipse-seraph/phase-2/halo-source.png",
+  "generator": "image_gen.imagegen",
+  "editIntent": "Repair exact Eclipse Seraph phase-2 detached halo: remove grey/white rectangular outer backfill, preserve golden thorn ring, central eclipsed sun, transparent background. Generated at native1254\u00b2 and encoded lossless without resampling."
+}

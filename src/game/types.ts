@@ -249,6 +249,8 @@ export interface GameHooks {
   diagnosticDamageSources?: boolean
   telemetryDamageSource?: import('./content/meta/hall-runtime').HallDamageSource
   otherLivingActors?(): number
+  /** Optional presentation notification only when a legacy boss successfully spawns. */
+  onLegacyBossSpawn?(): void
   /** Same authoritative actors used by legacy, arsenal and evolution combat. */
   factions?(): import('./content/enemies/integration').FactionBridge | undefined
   sfx(cue: SfxCue, milestone?: number): void

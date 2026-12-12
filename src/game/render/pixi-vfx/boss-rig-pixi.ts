@@ -12,7 +12,7 @@ import { REVIEW_P2_ARMS, REVIEW_SHOULDER_MOUNTS } from './boss-rig-shoulder-revi
 import { ABYSS_P2_ROBE_ANCHOR_X, fitP2Material, FROST_P2_STAFF_GRIP } from './boss-rig-p2-art-layout'
 
 // Optional imported review assets. Missing pieces never enter the render path.
-const loaders = import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42,43,44}/*/phase-2/*.webp', { query: '?url', import: 'default' })
+const loaders = !import.meta.env.DEV && import.meta.env.VITE_ES5_EDITION === '1' ? {} : import.meta.glob<string>('../../../assets/es2/production/bosses/candidates/rigs/batch-{39,40,41,42,43,44}/*/phase-2/*.webp', { query: '?url', import: 'default' })
 const registry = {
   'abyss-monarch/phase-2': { batch: 39, parts: ABYSS_RIG_PARTS },
   'frost-sovereign/phase-2': { batch: 40, parts: FROST_RIG_PARTS },
@@ -58,25 +58,25 @@ export async function loadBossRigImages(id: BossRigId): Promise<Partial<Record<B
 }
 
 /** Prototype rigid hierarchy. Cloth skinning and hand sockets still require authored QA. */
-export function createBossRig(id: BossRigRenderId, textures: Partial<Record<BossRigPart, Texture>>, artQa = false) {
+export function createBossRig(id: BossRigRenderId, textures: Partial<Record<BossRigPart, Texture>>, artQa = false, production = false) {
   const frost = id === 'frost-sovereign/phase-2'
-  const frostCandidate = import.meta.env.DEV && isFrostBossRigCandidate(id) ? id : undefined
+  const frostCandidate = (import.meta.env.DEV || production) && isFrostBossRigCandidate(id) ? id : undefined
   const frostLayout = frostCandidate ? FROST_CANDIDATE_LAYOUT[frostCandidate] : undefined
-  const titanCandidate = import.meta.env.DEV && isTitanBossRigCandidate(id) ? id : undefined
+  const titanCandidate = (import.meta.env.DEV || production) && isTitanBossRigCandidate(id) ? id : undefined
   const titan = id === 'infernal-titan/phase-2' || !!titanCandidate
-  const titanP2Layout = import.meta.env.DEV && id === 'infernal-titan/phase-2' ? TITAN_P2_REVIEW_LAYOUT : undefined
+  const titanP2Layout = (import.meta.env.DEV || production) && id === 'infernal-titan/phase-2' ? TITAN_P2_REVIEW_LAYOUT : undefined
   const titanLayout = titanCandidate ? TITAN_CANDIDATE_LAYOUT[titanCandidate] : undefined
   const originalTitan = id === 'infernal-titan/phase-2' && !titanP2Layout && !artQa
-  const seraphCandidate = import.meta.env.DEV && isSeraphBossRigCandidate(id) ? id : undefined
-  const abyssCandidate = import.meta.env.DEV && isAbyssBossRigCandidate(id) ? id : undefined
+  const seraphCandidate = (import.meta.env.DEV || production) && isSeraphBossRigCandidate(id) ? id : undefined
+  const abyssCandidate = (import.meta.env.DEV || production) && isAbyssBossRigCandidate(id) ? id : undefined
   const abyssFinal = abyssCandidate === 'abyss-monarch/phase-3'
   const abyssPrototype = id === 'abyss-monarch/phase-2'
   const seraph = id === 'eclipse-seraph/phase-2' || !!seraphCandidate
   const abyss = abyssPrototype || !!abyssCandidate
   const originalAbyss = abyssPrototype && !artQa
-  const reviewMount = import.meta.env.DEV && (isBossRigCandidate(id) || artQa) && Object.hasOwn(REVIEW_SHOULDER_MOUNTS, id)
+  const reviewMount = (import.meta.env.DEV || production) && (isBossRigCandidate(id) || artQa) && Object.hasOwn(REVIEW_SHOULDER_MOUNTS, id)
     ? REVIEW_SHOULDER_MOUNTS[id as keyof typeof REVIEW_SHOULDER_MOUNTS] : undefined
-  const p2ReviewArms = import.meta.env.DEV && artQa && Object.hasOwn(REVIEW_P2_ARMS, id)
+  const p2ReviewArms = (import.meta.env.DEV || production) && artQa && Object.hasOwn(REVIEW_P2_ARMS, id)
     ? REVIEW_P2_ARMS[id as keyof typeof REVIEW_P2_ARMS] : undefined
   const candidateArms = seraphCandidate ? SERAPH_CANDIDATE_ARMS[seraphCandidate]
     : abyssCandidate ? ABYSS_CANDIDATE_ARMS[abyssCandidate] : titanLayout?.arms ?? frostLayout?.arms ?? titanP2Layout?.arms ?? p2ReviewArms
@@ -216,7 +216,7 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   // Never draw the separate ring alongside the original halo-bearing head.
   const splitHalo = seraph && hasRigParts(SERAPH_HALO_PARTS, key => !!textures[key])
   const halo = splitHalo ? part(body, 'halo', 0, -.81, .48, .5, .5) : undefined
-  part(body, splitHalo ? 'head-no-halo' : 'head', 0, frostLayout ? -.99 : originalTitan ? -.93 : -.96,
+  part(body, splitHalo ? 'head-no-halo' : 'head', 0, frostLayout ? -.99 : production && titanP2Layout ? -.86 : originalTitan ? -.93 : -.96,
     titan ? .28 : frostLayout ? .32 : .35)
   const arms = (side: -1 | 1, upper: BossRigPart, fore: BossRigPart) => {
     const shoulder = new Container(), elbow = new Container()
@@ -274,13 +274,13 @@ export function createBossRig(id: BossRigRenderId, textures: Partial<Record<Boss
   const staff = frost && !artQa ? part(left.elbow, 'staff', -.05, .19, .77, .35, .70) : undefined
   if (staff) staff.rotation = -.48
   const samplePose = createBossRigPoseSampler()
-  const battlePose = import.meta.env.DEV ? createBossRigBattleMotion(id) : undefined
+  const battlePose = (import.meta.env.DEV || production) ? createBossRigBattleMotion(id) : undefined
   return {
     root,
     pose(motion: BossBodyMotion, clock: number, x: number, y: number, size: number, battle?: { actor: object; pursuing: boolean }) {
       const qa = battle && battlePose?.(motion, clock, size, battle.actor, battle.pursuing)
       const p = qa || samplePose(motion, clock)
-      const reveal = import.meta.env.DEV
+      const reveal = (import.meta.env.DEV || production)
         ? motion.pose === 'transform' ? isBossRigCandidate(id) ? sampleFinalTransform(id, motion.progress) : sampleEntryTransform(id, motion.progress)
           : motion.pose === 'death' ? sampleBossDefeat(id, motion.progress) : undefined
         : undefined

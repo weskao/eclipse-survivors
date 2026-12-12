@@ -27,7 +27,7 @@ export const b06SlotOrder = Object.freeze([
 export const b06Clips = Object.freeze(['idle','move','windup','action','recovery','hurt','transform','death'])
 const clamp = n => Math.max(0,Math.min(1,n))
 const smooth = n => clamp(n)**2 * (3 - 2*clamp(n))
-export function sampleB06(clip, progress, phase) {
+export function sampleB06(clip, progress, phase, detail={}) {
   if (!b06Clips.includes(clip) || ![1,2,3].includes(phase)) throw RangeError('Unrecognized Devourer rig clip or phase')
   const t = clamp(Number.isFinite(progress) ? progress : 0)
   const wave = Math.sin(t * Math.PI * 2)
@@ -42,11 +42,12 @@ export function sampleB06(clip, progress, phase) {
     move('near-upper-arm', -.041*wave);move('far-upper-arm', .032*wave);move('tabard', .041*follow)
   }
   if (clip==='move'){
-    move('pelvis', 0, 0, -Math.abs(wave)*2.8);move('torso', .04)
-    move('near-thigh', .20*wave);move('far-thigh', -.20*wave)
-    move('near-shin-and-boot', -.23*Math.max(0,wave));move('far-shin-and-boot', -.23*Math.max(0,-wave))
-    move('near-upper-arm', -.17*wave);move('far-upper-arm', .17*wave)
-    move('back-cloak', .12+.08*follow);move('tabard', .085*wave)
+    const amount=clamp(detail.moveAmount??1), waveMove=wave*amount, followMove=follow*amount
+    move('pelvis', 0, 0, -Math.abs(waveMove)*2.8);move('torso', .04*amount)
+    move('near-thigh', .20*waveMove);move('far-thigh', -.20*waveMove)
+    move('near-shin-and-boot', -.23*Math.max(0,waveMove));move('far-shin-and-boot', -.23*Math.max(0,-waveMove))
+    move('near-upper-arm', -.17*waveMove);move('far-upper-arm', .17*waveMove)
+    move('back-cloak', .12*amount+.08*followMove);move('tabard', .085*waveMove)
   }
   const charge = clip==='windup' ? u : clip==='action' ? 1-u : 0
   const strike = clip==='action' ? u : clip==='recovery' ? 1-u : 0
@@ -58,14 +59,27 @@ export function sampleB06(clip, progress, phase) {
     move('far-upper-arm', -.44*charge+.46*strike);move('far-forearm', -.24*charge-.29*strike)
     move('tabard', -.11*charge+.11*strike);move('back-cloak', -.07*charge+.19*strike)
   }
+  const add=(id,angle)=>{const p=motion[id]??[0,0,0];motion[id]=[p[0],p[1],p[2]+angle]}
+  if(charge||strike){
+    if(detail.attack==='corruption'){
+      add('torso',.10*charge);add('head',.18*charge-.12*strike);add('near-claw',.18*strike)
+    }else if(detail.attack==='devour'){
+      add('head',-.18*charge+.24*strike);add('near-upper-arm',-.26*strike);add('far-upper-arm',.28*strike)
+    }else if(detail.attack==='eclipse-ring'){
+      add('near-upper-arm',.32*charge+.24*strike);add('far-upper-arm',-.32*charge-.24*strike);add('halo',.22*strike)
+    }
+  }
+  const recoil=clip==='death'?0:clamp(detail.recoil??0)
+  if(recoil){add('torso',-.07*recoil);add('head',-.08*recoil)}
   if(clip==='hurt'){move('torso', -.15*pulse,-3*pulse);move('head', -.13*pulse);move('near-upper-arm', .12*pulse)}
   if(clip==='transform'){
     move('torso', -.09*pulse,0,-3*pulse);move('head', -.17*pulse)
     move('near-upper-arm', .63*pulse);move('far-upper-arm',-.58*pulse);move('back-cloak',.16*pulse)
   }
   if(clip==='death'){
-    move('pelvis',-.08*u,-16*u,31*u);move('torso',-.73*u);move('head',-.27*u)
-    move('near-thigh',-.28*u);move('far-thigh',.16*u);move('near-upper-arm',.45*u);move('far-upper-arm',-.16*u)
+    const landed=smooth(t/.7)
+    move('pelvis',-.08*landed,-16*landed,31*landed);move('torso',-.73*landed);move('head',-.27*landed)
+    move('near-thigh',-.28*landed);move('far-thigh',.16*landed);move('near-upper-arm',.45*landed);move('far-upper-arm',-.16*landed)
   }
   const out={}
   for (const [id,parent,x0,y0,angle0,px,py,scale] of bind) {
@@ -85,5 +99,5 @@ export function sampleB06(clip, progress, phase) {
     const below=Math.max(sole('near-shin-and-boot',13,460),sole('far-shin-and-boot',106,398))
     for(const id of b06SlotOrder)out[id].y-=below
   }
-  return {parts:out,alpha:clip==='death'?1-smooth((t-.4)/.6):1,haloAlpha:.65+.26*p+(clip==='transform'?.09*pulse:0)}
+  return {parts:out,alpha:clip==='death'?1-smooth((t-.72)/.28):1,haloAlpha:.65+.26*p+(clip==='transform'?.09*pulse:0)}
 }

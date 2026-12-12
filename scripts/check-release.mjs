@@ -4,6 +4,8 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { checkEs5EditionAssets, es5VariantOutputIsAdmitted } from './check-es5-edition-assets.mjs'
 import { checkEnemyReleaseArt } from './check-enemy-release-art.mjs'
+import { checkEs5NamedBossArt } from './check-es5-named-boss-art.mjs'
+import { checkEs5LegacyBossArt } from './check-es5-legacy-boss-art.mjs'
 
 const isEs5 = process.argv.includes('--es5-edition')
 const dist = new URL(isEs5 ? '../dist-es5/' : '../dist/', import.meta.url)
@@ -19,6 +21,8 @@ assert.doesNotMatch(html, /<(?:script|img|audio|source|link)\b[^>]+(?:src|href)\
 
 checkEnemyReleaseArt(dist, { requireApproved: true })
 checkEs5EditionAssets(dist, isEs5)
+checkEs5NamedBossArt(dist, isEs5)
+checkEs5LegacyBossArt(dist, isEs5)
 const files = readdirSync(new URL('assets/', dist))
 // QA evidence stays in Git/DEV; neither root statics nor hashed imports may leak.
 const releaseFiles = readdirSync(dist, { recursive: true }).map(file => file.replaceAll('\\', '/'))

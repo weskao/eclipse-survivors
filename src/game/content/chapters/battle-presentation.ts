@@ -2,6 +2,7 @@ import { t } from '../../../i18n'
 import type { Ctx2D } from '../../render/ctx'
 import type { createChapterBossArt, ChapterBossMotion } from './battle-art'
 import type { createChapterEncounterActor } from './actor'
+import type { ChapterBossAttack } from './encounter'
 import type { GameState } from '../../types'
 
 type Snapshot = NonNullable<ReturnType<ReturnType<typeof createChapterEncounterActor>['snapshot']>>
@@ -10,6 +11,8 @@ export type ChapterBattlePresentation = {
  snapshot(state:GameState):Snapshot|null
  body:Awaited<ReturnType<typeof createChapterBossArt>>
 }
+// One lifecycle per renderer/encounter, never persistent gameplay state.
+const movement = new WeakMap<ChapterBattlePresentation, { actor: Snapshot['actor']; x:number; y:number; at:number; gait:number; amount:number; attack?:ChapterBossAttack }>()
 const unit=(n:number)=>Math.max(0,Math.min(1,n))
 function visibleWarning(s:GameState,snapshot:WarningSnapshot,ox:number,oy:number) {
  const h=snapshot.warning
@@ -54,20 +57,33 @@ export function drawChapterBossBody(ctx:Ctx2D,s:GameState,view:ChapterBattlePres
  const clock=s.time
  const {warning,transformAt,lastReleaseAt,lastClearAt}=snapshot
  const death=mob.hp<=0
- const pulse=mob.bossMoving?'move':'idle'
+ let motion=movement.get(view)
+ if(!motion || motion.actor!==mob || clock<motion.at){
+  motion={actor:mob,x:mob.x,y:mob.y,at:clock,gait:0,amount:0};movement.set(view,motion)
+ }
+ const dt=Math.max(0,Math.min(.1,clock-motion.at))
+ const distance=Math.hypot(mob.x-motion.x,mob.y-motion.y)
+ // Reject teleports; only actual forward displacement advances the planted stride.
+ const traveling=mob.bossMoving && distance>1e-4 && distance<32 && dt>0
+ if(traveling) motion.gait=(motion.gait+distance/86)%1
+ const target=traveling?1:0
+ motion.amount += (target-motion.amount)*(1-Math.exp(-dt/ .09))
+ motion.x=mob.x;motion.y=mob.y;motion.at=clock
+ if(warning)motion.attack=warning.id
+ const pulse=motion.amount>.01?'move':'idle'
  let clip:ChapterBossMotion['clip']=pulse
- let progress = reduced?0:(pulse==='move'?mob.phase*.28:mob.phase*.12)%1
+ let progress = reduced?0:(pulse==='move'?motion.gait:(mob.phase*.12)%1)
  if(death){clip='death';progress=1-(mob.deathVisual??0)/(mob.deathVisualTotal??.7)}
  else if(clock-transformAt<1.35){clip='transform';progress=(clock-transformAt)/1.35}
  else if(warning && clock<warning.releasesAt){clip='windup';progress=(clock-warning.issuedAt)/(warning.releasesAt-warning.issuedAt)}
  else if(warning && clock<warning.clearsAt){clip='action';progress=(clock-warning.releasesAt)/(warning.clearsAt-warning.releasesAt)}
  else if(clock-lastClearAt<.50&&lastReleaseAt>transformAt){clip='recovery';progress=(clock-lastClearAt)/.50}
- else if(mob.hit>0 && !reduced){clip='hurt';progress=1-mob.hit/.16}
  ctx.save()
  if(!death){ctx.fillStyle='#0d0711a0';ctx.beginPath();ctx.ellipse(x,y+5,53,12,0,0,2*Math.PI);ctx.fill()}
  ctx.translate(x,y)
  const portraitScale=s.W<s.H?Math.min(1,Math.max(.72,s.W/485)):1
  ctx.scale(portraitScale,portraitScale)
- view.body.paint(ctx,0,0,{clip,progress:unit(progress),phase,left:snapshot.left,flash:false})
+ view.body.paint(ctx,0,0,{clip,progress:unit(progress),phase,left:snapshot.left,flash:false,attack:motion.attack,moveAmount:reduced?0:motion.amount,
+  recoil:reduced||death?0:Math.sin(Math.PI*unit(1-mob.hit/.16))*(mob.hit>0?1:0)})
  ctx.restore()
 }

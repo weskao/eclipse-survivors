@@ -9,7 +9,7 @@ import original from '../../../assets/es5/candidates/batch-04/stage-10/manifest.
 const upgraded = import.meta.glob<string>('../../../assets/es5/chapter-bosses/celestial-archon/*.webp', { query:'?url', import:'default' })
 const retained = import.meta.glob<string>('../../../assets/es5/candidates/batch-04/stage-10/webp/celestial-archon-{head,torso,upper-left,upper-right,fore-left,fore-right,leg-left,leg-right}.webp', { query:'?url', import:'default' })
 const devourer = import.meta.glob<string>('../../../assets/es5/chapter-bosses/eclipse-devourer/*.webp', {query:'?url',import:'default'})
-export async function loadChapterBattleArt(id:ChapterBossId, canvasOnly = false) {
+export async function loadChapterBattleArt(id:ChapterBossId, canvasOnly = true) {
   if(id==='eclipse-devourer'){
     const records=Object.entries(devourerNative.assets)
     if(records.length!==b06SlotOrder.length || records.some(([name])=>!b06SlotOrder.includes(name)))

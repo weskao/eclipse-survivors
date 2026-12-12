@@ -1,3 +1,4 @@
+import { namedBossContactMotion } from './es2/deferred-named-boss'
 import { createObstacleGlint, type ObstacleGlint } from './obstacle-glint'
 import { drawChapterBossBody, drawChapterBossWarning, drawChapterBossWarningLabel, type ChapterBattlePresentation } from '../content/chapters/battle-presentation'
 import type { createHeroTerminalPresentation } from './es4-hero-terminal-presentation'
@@ -448,8 +449,15 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
     const measureFraming = !!framingQa && framingQa.actor === boss
     let rigEnvelope: BossRigPaintBounds | undefined
     let battleMotion: BossRigBattlePose | undefined
+    const nativeMotion = boss && phase && bossId ? (boss.hp <= 0
+      ? { pose: 'death' as const, phase, progress: Math.max(0, Math.min(1, 1 - (boss.deathVisual ?? 0) / Math.max(.001, boss.deathVisualTotal ?? .7))), x: boss.x, y: boss.y }
+      : bossSnapshot?.id === bossId ? namedBossContactMotion(bossSnapshot.bodyMotion, boss.hit) : undefined) : undefined
+    const nativeSnapshot = bossSnapshot && bossId && phase && nativeMotion
+      ? { ...bossSnapshot, id: bossId, phase, bodyMotion: nativeMotion } : undefined
+    const nativeBoss = boss && nativeSnapshot
+      ? assets.productionWorld?.namedBosses?.select(boss, nativeSnapshot, s.worldClock, boss.bossMoving === true) : undefined
     const liveBossArt = boss && bossImage && phase
-      ? { image: bossImage, phase,
+      ? { image: bossImage, phase, native: nativeBoss, nativeReady: !!nativeBoss, nativePaintTop: nativeBoss?.paintTop,
           body: boss.hp > 0 && bossSnapshot?.id === bossId ? bossSnapshot.bodyMotion : undefined,
           rig: (policy?.bossSkeletalAnimation || candidateForPhase || entryTransformQa || defeatRigQa || bossP2ArtQa) && (boss.hp > 0 || defeatRigQa || heldRig) && bossRigBridge && vfxFrame && bossSnapshot?.id === bossId
             ? (size: number) => {

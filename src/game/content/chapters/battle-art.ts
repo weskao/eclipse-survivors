@@ -1,18 +1,25 @@
-// Shared chapter boss art, mounted behind the isolated development launcher.
+// Shared native chapter art for formal ES5 campaign and rehearsal.
+// Canvas is the default: source parts reach the main DPR backing store directly,
+// without the optional legacy Pixi compositor's 1.5x intermediate downsample.
 import { Application, Container, ImageSource, Sprite, Texture } from 'pixi.js'
 import type { Ctx2D } from '../../render/ctx'
-import type { ChapterBossPhase } from './encounter'
+import type { ChapterBossAttack, ChapterBossPhase } from './encounter'
 export type ChapterBossClip = 'idle'|'move'|'windup'|'action'|'recovery'|'hurt'|'transform'|'death'
 type ArtSource = Readonly<{url:string; width:number; height:number}>
 type SlotPose = Readonly<{x:number;y:number;rotation:number;scale:number;pivot:readonly number[];mirrorX?:boolean}>
+export interface ChapterBossDetail {
+  readonly attack?: ChapterBossAttack
+  readonly moveAmount?: number
+  readonly recoil?: number
+}
 export interface ChapterBossRigArt {
   readonly order: readonly string[]
   readonly sources: Readonly<Record<string,ArtSource>>
-  sample(clip: ChapterBossClip, progress:number, phase:ChapterBossPhase): {
+  sample(clip: ChapterBossClip, progress:number, phase:ChapterBossPhase, detail?: ChapterBossDetail): {
     parts: Record<string,SlotPose>; alpha:number; haloAlpha:number
   }
 }
-export interface ChapterBossMotion {
+export interface ChapterBossMotion extends ChapterBossDetail {
   readonly clip: ChapterBossClip; readonly progress: number; readonly phase: ChapterBossPhase;
   readonly left: boolean; readonly flash: boolean
 }
@@ -34,7 +41,7 @@ export function isSoftwareChapterRenderer(gl: RendererInfoContext): boolean {
 }
 /** Same decoded art and coordinates on both PixiJS 8 and the low-power 2D
  * fallback. No rig installs on partially loaded imagery. */
-export async function createChapterBossArt(rig: ChapterBossRigArt, canvasOnly = false) {
+export async function createChapterBossArt(rig: ChapterBossRigArt, canvasOnly = true) {
   const keys=Object.keys(rig.sources)
   if (!keys.length || new Set(rig.order).size !== rig.order.length || keys.length !== rig.order.length)
     throw Error('Invalid chapter sprite catalog')
@@ -88,7 +95,7 @@ export async function createChapterBossArt(rig: ChapterBossRigArt, canvasOnly = 
   return {
     paint(ctx:Ctx2D,x:number,y:number,motion:ChapterBossMotion) {
       if(disposed)return false
-      const pose=rig.sample(motion.clip,motion.progress,motion.phase)
+      const pose=rig.sample(motion.clip,motion.progress,motion.phase,motion)
       const face=motion.left?-1:1
       if(app&&layer&&!lost){
         layer.scale.x=face;layer.alpha=pose.alpha

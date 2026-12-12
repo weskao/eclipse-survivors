@@ -59,3 +59,27 @@ banks use separate warning and release slices. The simulation owns their
 timing and cancellation; the existing SFX bus owns mix, fallback and mute.
 The terrain hazard and phase music retain their existing audio. Physical
 device listening and a dense combat mix review are QA_PENDING.
+
+## Native chapter-boss motion presentation
+
+The Chapter III/IV campaign and rehearsal share one renderer and retain all 27
+existing native parts (12 Archon, 15 Devourer). These are independently anchored
+rig pieces, not 27 complete animation cels. Their pose scales never exceed 1/3
+native pixel per world pixel; portrait scaling only reduces display size. The
+normal runtime draws original parts directly into the existing Battle Canvas,
+not through the optional legacy 1.5× Pixi review surface. Main-canvas quality/DPR
+policy still applies; native texture density is not a claim of physical-device
+performance or a guaranteed 3× screen backing resolution.
+
+Locomotion advances by measured displacement, with a short eased start/stop.
+Each real attack ID selects a distinct gesture while the existing warning,
+release, damage and recovery clocks remain authoritative. Small hit recoil is
+additive and does not replace an ongoing attack. Death reaches a stable fallen
+pose before fading within the unchanged combat visual lifetime. Reduced Motion
+and Reduced Flashing suppress gait amplitude and hit recoil as before.
+
+The exact eight retained Stage 10 WebPs now have their own byte-hash pin, alongside
+the nineteen existing native-part pins. Pinning current admitted source bytes
+does not newly approve art or prove source PNG/crop equivalence; original source
+references remain in the existing manifests. No new or upscaled bitmap is required
+for these presentation improvements.

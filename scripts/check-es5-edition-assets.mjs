@@ -38,7 +38,13 @@ for (const id of ['celestial-archon', 'eclipse-devourer']) {
   const dir = 'chapter-bosses/' + id
   for (const { file, sha256 } of Object.values(readManifest(dir + '/native-manifest.json'))) admit(dir + '/' + file, sha256)
 }
-for (const part of parts) admit('candidates/batch-04/stage-10/webp/celestial-archon-' + part + '.webp')
+const retained = readManifest('candidates/batch-04/stage-10/retained-webp-manifest.json')
+assert.deepEqual(Object.keys(retained).sort(), [...parts].sort(), 'Retained Archon catalog must remain exact')
+for (const part of parts) {
+  const record = retained[part]
+  assert.equal(record.file, 'webp/celestial-archon-' + part + '.webp')
+  admit('candidates/batch-04/stage-10/' + record.file, record.sha256)
+}
 
 const sizes = new Set(exact.map(e => e.size))
 const byHash = new Map(exact.map(e => [e.digest, e]))

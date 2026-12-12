@@ -1,3 +1,5 @@
+import { createDeferredNamedBossArt } from './deferred-named-boss'
+import type { NamedBossArt } from './named-boss-native'
 import { BIOME_IDS, type BiomeId } from '../../content/biomes'
 import { BOSS_DEFINITIONS, type BossId } from '../../content/bosses/definitions'
 import { ENEMY_DEFINITIONS, type FactionKind } from '../../content/enemies/definitions'
@@ -156,6 +158,8 @@ export function treasureArtUrl(tier: TreasureTier = 'common', cursed = false): s
 }
 
 export interface WorldRuntimeImages {
+  /** Formal ES5 named-boss art, independent of experimental Pixi settings. */
+  namedBosses?: NamedBossArt
   /** Reuse authored treasure art in live world events. */
   chest: HTMLImageElement
   chests?: Partial<Record<import('../../types').TreasureTier, HTMLImageElement>>
@@ -254,6 +258,7 @@ export function loadWorldRuntimeImages(makeImage: () => HTMLImageElement = () =>
   const legendary = load(WORLD_ART.ui['treasure-legendary'])
   const cursed = load(WORLD_ART.ui['treasure-cursed'])
   return {
+    namedBosses: import.meta.env.VITE_ES5_EDITION === '1' ? createDeferredNamedBossArt() : undefined,
     bossMotionReference,
     bossNativeKeyframes,
     chest, chests: { common: chest, rare, epic, legendary, cursed },

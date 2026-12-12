@@ -1,0 +1,423 @@
+{
+  "identity": "legacy-boss",
+  "displayName": "Abyssal Demon Lord",
+  "validation": "QA_PENDING",
+  "canonicalReference": "src/assets/boss.webp",
+  "canonicalSha256": "67d80f2ea120f88fd1227fef17a420912682e95a0076274683f7c6a1ddb0d9e9",
+  "maximumWorldBox": [
+    255,
+    266
+  ],
+  "sourceConvention": "historical frontal 3/4; weapon hand not reflected",
+  "productionPaths": "ES5 formal renderer, only the existing legacy actor; same-character idle and legacy fallback",
+  "frames": {
+    "idle": {
+      "file": "abyssal-demon-lord-idle@3x.webp",
+      "sha256": "8c2b6025a6443d9911b57b550e359273c9a48c3f2953a6d33bdffd9b9d91cc58",
+      "bytes": 1568202,
+      "pose": "idle",
+      "native3x": true,
+      "sourcePng": "exec-a7095549-656c-4ac9-821a-ed9dd3f86fd9.png",
+      "sourceSha256": "8c56ad101c6a490b738ed90df99bb9435cc2f024d6369bcf34e008e1f3de9cd7",
+      "sourceSize": [
+        1164,
+        1351
+      ],
+      "crop": [
+        0,
+        0,
+        1148,
+        1341
+      ],
+      "size": [
+        1148,
+        1341
+      ],
+      "alphaBounds": [
+        32,
+        8,
+        1117,
+        1300
+      ],
+      "groundAnchor": [
+        629,
+        1292
+      ],
+      "minimumNativePixelsPerCssPixel": 5.04135
+    },
+    "step-a": {
+      "file": "abyssal-demon-lord-step-a@3x.webp",
+      "sha256": "39a5f3ce1bb5a4aa528f0fbdef77e6268ac5f2d106900995a989c35816f4b960",
+      "bytes": 1734788,
+      "pose": "step-a",
+      "native3x": true,
+      "sourcePng": "exec-50aec2f7-c7a5-40b6-9a53-a5df4804f51c.png",
+      "sourceSha256": "9b77edc299b55f1ec52c7ff4b70f3d344c5733d2dae110c6d4096a4e990d2434",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "crop": [
+        0,
+        15,
+        1024,
+        1536
+      ],
+      "size": [
+        1024,
+        1521
+      ],
+      "alphaBounds": [
+        11,
+        64,
+        1006,
+        1432
+      ],
+      "groundAnchor": [
+        568,
+        1427
+      ],
+      "minimumNativePixelsPerCssPixel": 5.71805
+    },
+    "step-a-pass": {
+      "file": "abyssal-demon-lord-step-a-pass@3x.webp",
+      "sha256": "34ef6c7e3924c9ef692acf7c5cadd79cb38a65ba5e61708feda17f4bba4cce78",
+      "bytes": 1466718,
+      "pose": "step-a-pass",
+      "native3x": true,
+      "sourcePng": "exec-81202df1-0a23-4c17-8e4b-9ee8f7bcbb02.png",
+      "sourceSha256": "c928879ce75b3c79406c6d3e96cf28a688a51d691e9cb6606b6e0097f94ba0c1",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "crop": [
+        0,
+        0,
+        1242,
+        1254
+      ],
+      "size": [
+        1242,
+        1254
+      ],
+      "alphaBounds": [
+        64,
+        11,
+        1188,
+        1240
+      ],
+      "groundAnchor": [
+        693,
+        1233
+      ],
+      "minimumNativePixelsPerCssPixel": 4.87059
+    },
+    "step-b": {
+      "file": "abyssal-demon-lord-step-b@3x.webp",
+      "sha256": "89263a24b784c3739f499d0b9fede900bb01f999b4f017eaa4092ef3962af39c",
+      "bytes": 1706038,
+      "pose": "step-b",
+      "native3x": true,
+      "sourcePng": "exec-c957c490-3d19-41ef-8f5a-1716dbc262fc.png",
+      "sourceSha256": "68299e22a36fe879721afc52e55233d6277e849466171e0428147baa9a50a29a",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "crop": [
+        0,
+        11,
+        1024,
+        1536
+      ],
+      "size": [
+        1024,
+        1525
+      ],
+      "alphaBounds": [
+        15,
+        74,
+        1015,
+        1368
+      ],
+      "groundAnchor": [
+        605,
+        1360
+      ],
+      "minimumNativePixelsPerCssPixel": 5.73308
+    },
+    "step-b-pass": {
+      "file": "abyssal-demon-lord-step-b-pass@3x.webp",
+      "sha256": "0a92ef94728deab82ccd285748c2d04796ca6d7f264787ba5ef98fb69b850d39",
+      "bytes": 1585226,
+      "pose": "step-b-pass",
+      "native3x": true,
+      "sourcePng": "exec-033ba8cd-c9bc-4da8-9848-ab660533e6a5.png",
+      "sourceSha256": "a5e24121784aa698c00150083ce2882b31816eb79115006515eafd918f0c7b46",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "crop": [
+        0,
+        0,
+        1244,
+        1254
+      ],
+      "size": [
+        1244,
+        1254
+      ],
+      "alphaBounds": [
+        73,
+        9,
+        1185,
+        1248
+      ],
+      "groundAnchor": [
+        729,
+        1241
+      ],
+      "minimumNativePixelsPerCssPixel": 4.87843
+    },
+    "windup": {
+      "file": "abyssal-demon-lord-windup@3x.webp",
+      "sha256": "56ee164c2a2214cdda040d36065568d9f4cb39dd84fdf206be189fc88412ab9a",
+      "bytes": 1856516,
+      "pose": "windup",
+      "native3x": true,
+      "sourcePng": "exec-d627dfeb-16a5-40e2-9dc0-8d5b50960c98.png",
+      "sourceSha256": "7868635ce9395e14f566b3138dc83ab1307c2d4b4ee37b5c2ac90c5b7a2c9ac4",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "crop": [
+        0,
+        0,
+        1024,
+        1536
+      ],
+      "size": [
+        1024,
+        1536
+      ],
+      "alphaBounds": [
+        11,
+        14,
+        1012,
+        1414
+      ],
+      "groundAnchor": [
+        602,
+        1400
+      ],
+      "minimumNativePixelsPerCssPixel": 5.77444
+    },
+    "release": {
+      "file": "abyssal-demon-lord-release@3x.webp",
+      "sha256": "feff6a9f939153320a553af1e019b92bba9593fd68ea691cf0d3430cc8ca8ab3",
+      "bytes": 1653974,
+      "pose": "release",
+      "native3x": true,
+      "sourcePng": "exec-1bfc8f01-d187-4119-bf64-14e5b571d8bf.png",
+      "sourceSha256": "b9f6fc871c48738788d947121bf583a4887489a54752b553c699c565dd40d8a6",
+      "sourceSize": [
+        1312,
+        1199
+      ],
+      "crop": [
+        0,
+        0,
+        1309,
+        1199
+      ],
+      "size": [
+        1309,
+        1199
+      ],
+      "alphaBounds": [
+        14,
+        10,
+        1297,
+        1166
+      ],
+      "groundAnchor": [
+        809,
+        1160
+      ],
+      "minimumNativePixelsPerCssPixel": 5.13333
+    },
+    "cast": {
+      "file": "abyssal-demon-lord-cast@3x.webp",
+      "sha256": "70a5d5bf0f1b7083e944a4909425a1e8137af4358bd4d1a658499eaa2b7d3ea0",
+      "bytes": 1678894,
+      "pose": "cast",
+      "native3x": true,
+      "sourcePng": "exec-7939638d-1485-4680-8d8a-7dddbffb6dd7.png",
+      "sourceSha256": "d426a4ec5b7f5d21704294df1b99e30fd27920c0da29cb4e02c6c4c6223837b4",
+      "sourceSize": [
+        1164,
+        1351
+      ],
+      "crop": [
+        0,
+        0,
+        1164,
+        1351
+      ],
+      "size": [
+        1164,
+        1351
+      ],
+      "alphaBounds": [
+        14,
+        7,
+        1151,
+        1328
+      ],
+      "groundAnchor": [
+        639,
+        1321
+      ],
+      "minimumNativePixelsPerCssPixel": 5.07895
+    },
+    "recover": {
+      "file": "abyssal-demon-lord-recover@3x.webp",
+      "sha256": "d4d592e3aa2ca29080d0598c7ea7ef4e13e0299bcf4d2b4c925fe6db762c3ea7",
+      "bytes": 1456968,
+      "pose": "recover",
+      "native3x": true,
+      "sourcePng": "exec-4aa1c338-22ca-43ba-a8f2-001df3fe5ee4.png",
+      "sourceSha256": "e5dc9082ef0e86ec20028c82a9dd262ef424a29a90d7a7bafd3d9c1ce37c7f33",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "crop": [
+        15,
+        6,
+        1242,
+        1243
+      ],
+      "size": [
+        1227,
+        1237
+      ],
+      "alphaBounds": [
+        15,
+        11,
+        1211,
+        1206
+      ],
+      "groundAnchor": [
+        685,
+        1199
+      ],
+      "minimumNativePixelsPerCssPixel": 4.81176
+    },
+    "hurt": {
+      "file": "abyssal-demon-lord-hurt@3x.webp",
+      "sha256": "cc5e510bb7a7b1e8195dd32fbf17a7425902477efd89f04f93aaa88816690d38",
+      "bytes": 1351330,
+      "pose": "hurt",
+      "native3x": true,
+      "sourcePng": "exec-f9b39003-032b-4c88-804e-5067efee770d.png",
+      "sourceSha256": "873efdfdbfabdeec3f689c233e7e170951d909c45dbcfd1ada7c10a5e4941612",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "crop": [
+        0,
+        0,
+        1242,
+        1254
+      ],
+      "size": [
+        1242,
+        1254
+      ],
+      "alphaBounds": [
+        18,
+        4,
+        1222,
+        1218
+      ],
+      "groundAnchor": [
+        656,
+        1213
+      ],
+      "minimumNativePixelsPerCssPixel": 4.87059
+    },
+    "fall": {
+      "file": "abyssal-demon-lord-fall@3x.webp",
+      "sha256": "161a15a1145f33c49bdfb5055a1669bca11661652134a8446e49bf79a824ad31",
+      "bytes": 1429070,
+      "pose": "fall",
+      "native3x": true,
+      "sourcePng": "exec-fbfb84e7-6481-4c03-9ec2-23ccc0233061.png",
+      "sourceSha256": "57f6a0f605f1dcde584ad328624e44f62064ad7a2f51a933476dc9ab04416d1b",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "crop": [
+        0,
+        0,
+        1253,
+        1242
+      ],
+      "size": [
+        1253,
+        1242
+      ],
+      "alphaBounds": [
+        14,
+        14,
+        1242,
+        1231
+      ],
+      "groundAnchor": [
+        714,
+        1221
+      ],
+      "minimumNativePixelsPerCssPixel": 5.55854
+    },
+    "defeat": {
+      "file": "abyssal-demon-lord-defeat@3x.webp",
+      "sha256": "79938f2110a3b3e1b819cdc150cc802810569bb42a8cb48b01ded4e406908688",
+      "bytes": 1448506,
+      "pose": "defeat",
+      "native3x": true,
+      "sourcePng": "exec-535e0155-c66d-4d94-b097-6e48eb898ceb.png",
+      "sourceSha256": "dac0e9060ede086be99da34d32e9288a7026f10df06e7c10826efcaba84574ce",
+      "sourceSize": [
+        1254,
+        1254
+      ],
+      "crop": [
+        0,
+        0,
+        1252,
+        1244
+      ],
+      "size": [
+        1252,
+        1244
+      ],
+      "alphaBounds": [
+        16,
+        11,
+        1240,
+        1183
+      ],
+      "groundAnchor": [
+        689,
+        1171
+      ],
+      "minimumNativePixelsPerCssPixel": 6.68099
+    }
+  }
+}
