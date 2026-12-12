@@ -55,3 +55,23 @@ Read in order:
 - [TODO insert candidate](TODO-es5-proposed.md) — do not overwrite existing TODO.md.
 
 This planning package is stored in the repository; [root TODO.md](../../TODO.md) is the authoritative work tracker. The candidate TODO file is retained for provenance, not a second live tracker. The links above include historical planning documents; they do not activate or publish the current implementation.
+
+## Terrain drawing comparison
+
+The formal ES5 builds were compared in Chromium from a fresh Chapter II
+(Celestial Outpost) at rest, with reduced motion and matching cameras.
+The baseline was `8b4fe00`. The table counts only the terrain layer's
+ground paint plus neutral collision rims; prop sprites and the live contact
+cue still paint as before.
+
+| Viewport | Ground paints before → after | Neutral rim strokes before → after | Visible obstacle bases |
+|---|---:|---:|---:|
+| 1440×900, DPR 1 | 16 → 1 | 13 → 1 | 13 → 13 |
+| 390×844, DPR 3 | 8 → 1 | 5 → 1 | 5 → 5 |
+
+The six cached base buffers went from **3.375 MiB** to **2.004 MiB** of raw
+RGBA by trimming transparent margins, with the same texel scale and
+world-space placement. The repeating ground pattern reuses the source
+texture; it is not a new screen-sized backing buffer. The test also walks
+into a real obstacle at desktop size on both builds. These are Canvas API
+counts and buffer dimensions, not GPU draw calls, process memory or handset FPS.

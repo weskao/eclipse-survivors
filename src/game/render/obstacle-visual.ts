@@ -5,6 +5,10 @@ import type { Hero } from '../types'
 
 type HeroMotion = Pick<Hero, 'x' | 'y' | 'vx' | 'vy'>
 const TAU = Math.PI * 2
+const BASE_RASTER_SCALE = 8
+const BASE_CENTER = 24
+const BASE_RADIUS = 16
+const BASE_CROP = { x: 7, y: 7, w: 38, h: 36 } as const
 // Same material family as the scenery, with a dark side face and lit upper edge.
 // Chapters III/IV have their own stone/metal treatments instead of inheriting a biome color.
 const MATERIALS = [
@@ -17,14 +21,14 @@ const MATERIALS = [
 ] as const
 export const obstacleTheme = (s: { currentScene: number; chapterWorld?: unknown; eclipseWorld?: unknown }): number => s.eclipseWorld ? 5 : s.chapterWorld ? 4 : Math.max(0, Math.min(3, s.currentScene))
 
-/** Six fixed ≥3× sprites (3.375 MiB total RGBA), owned/disposed with RenderAssets.
+/** Six tight ≥3× sprites (2.004 MiB total RGBA), owned/disposed with RenderAssets.
  * No per-obstacle canvas, gradient, filter or texture allocation during frames. */
 export function buildObstacleBases(make: MakeCanvas): HTMLCanvasElement[] {
   return MATERIALS.map(([face, side, rim], theme) => {
-    const canvas = make(384, 384)
+    const canvas = make(BASE_CROP.w * BASE_RASTER_SCALE, BASE_CROP.h * BASE_RASTER_SCALE)
     const p = canvas.getContext('2d')
     if (!p) return canvas
-    p.save(); p.scale(8, 8)
+    p.save(); p.scale(BASE_RASTER_SCALE, BASE_RASTER_SCALE); p.translate(-BASE_CROP.x, -BASE_CROP.y)
     // Nominal footprint r=16 at (24,24); only the soft cast shadow extends beyond it.
     p.fillStyle = '#050a1490'; p.beginPath(); p.ellipse(26, 29, 17, 12, -.25, 0, TAU); p.fill()
     p.fillStyle = side; p.beginPath(); p.ellipse(24, 25, 14.5, 10.5, 0, 0, TAU); p.fill()
@@ -69,26 +73,39 @@ export function obstacleContactAngle(o: WorldObstacle, hero?: HeroMotion | null)
   return Math.atan2(dy, dx)
 }
 
-/** Exact collision circle; the short solid white contact arc remains readable without motion/color. */
-export function paintObstacleEdge(ctx: Ctx2D, o: WorldObstacle, ox: number, oy: number, theme: number, hero?: HeroMotion | null): void {
-  const x = o.x + ox, y = o.y + oy
+/** Trim only transparent pixels. The same world transform and texel density still apply. */
+export function paintObstacleBase(ctx: Ctx2D, base: HTMLCanvasElement, x: number, y: number, radius: number): void {
+  const scale = radius / BASE_RADIUS
+  ctx.drawImage(base, x + (BASE_CROP.x - BASE_CENTER) * scale, y + (BASE_CROP.y - BASE_CENTER) * scale,
+    BASE_CROP.w * scale, BASE_CROP.h * scale)
+}
+
+export function appendObstacleRim(ctx: Ctx2D, x: number, y: number, radius: number): void {
+  // Start a disconnected subpath or Canvas joins adjacent collision circles.
+  ctx.moveTo(x + radius, y)
+  ctx.arc(x, y, radius, 0, TAU)
+}
+
+export function strokeObstacleRims(ctx: Ctx2D, theme: number): void {
   ctx.save()
   ctx.globalAlpha = .48
   ctx.strokeStyle = MATERIALS[theme]?.[2] ?? MATERIALS[0][2]; ctx.lineWidth = 1.5
-  ctx.beginPath(); ctx.arc(x, y, o.r, 0, TAU); ctx.stroke()
-  const contact = obstacleContactAngle(o, hero)
-  if (contact !== undefined) {
-    ctx.globalAlpha = 1
-    ctx.strokeStyle = '#fff5db'; ctx.lineWidth = 4; ctx.lineCap = 'round'
-    ctx.beginPath(); ctx.arc(x, y, o.r, contact - .42, contact + .42); ctx.stroke()
-    // Two small perpendicular stops read as a physical barrier, never a damage/warning flash.
-    const cosine = Math.cos(contact), sine = Math.sin(contact)
-    ctx.beginPath()
-    for (const offset of [-5, 5]) {
-      const px = x + cosine * o.r - sine * offset, py = y + sine * o.r + cosine * offset
-      ctx.moveTo(px + cosine * 2, py + sine * 2); ctx.lineTo(px + cosine * 7, py + sine * 7)
-    }
-    ctx.lineWidth = 2; ctx.stroke()
+  ctx.stroke()
+  ctx.restore()
+}
+
+/** The white arc and stops are a separate, readable foreground cue only on contact. */
+export function paintObstacleContact(ctx: Ctx2D, x: number, y: number, radius: number, contact: number): void {
+  ctx.save()
+  ctx.globalAlpha = 1
+  ctx.strokeStyle = '#fff5db'; ctx.lineWidth = 4; ctx.lineCap = 'round'
+  ctx.beginPath(); ctx.arc(x, y, radius, contact - .42, contact + .42); ctx.stroke()
+  const cosine = Math.cos(contact), sine = Math.sin(contact)
+  ctx.beginPath()
+  for (const offset of [-5, 5]) {
+    const px = x + cosine * radius - sine * offset, py = y + sine * radius + cosine * offset
+    ctx.moveTo(px + cosine * 2, py + sine * 2); ctx.lineTo(px + cosine * 7, py + sine * 7)
   }
+  ctx.lineWidth = 2; ctx.stroke()
   ctx.restore()
 }

@@ -1,4 +1,5 @@
-import { obstacleTheme, paintObstacleEdge } from './obstacle-visual'
+import { appendObstacleRim, obstacleContactAngle, obstacleTheme, paintObstacleBase, paintObstacleContact, strokeObstacleRims } from './obstacle-visual'
+import { paintGroundTiles } from './terrain-pattern'
 import { t } from '../../i18n'
 import { SCENE, TAU } from '../constants'
 import type { Artwork } from '../art'
@@ -36,12 +37,7 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
   const tile = authoredGround ? ground : biome.tile
   const decor = biomeId && world?.decor[biomeId]
   const authoredDecor = !!decor && decor.complete && decor.naturalHeight >= 96 && decor.naturalWidth === decor.naturalHeight * 4
-  const size = 384
-  const px = ((ox % size) + size) % size
-  const py = ((oy % size) + size) % size
-  for (let x = px - size; x < W; x += size) for (let y = py - size; y < H; y += size) {
-    ctx.drawImage(tile, x, y, size, size)
-  }
+  paintGroundTiles(ctx, tile, W, H, ox, oy)
   // Only the sunlit ruins retain the authored courtyard illustration.
   if (s.currentScene === 0 && !authoredGround && ready(art.courtyard)) {
     ctx.drawImage(art.courtyard, ox - SCENE.width / 2, oy - SCENE.height / 2, SCENE.width, SCENE.height)
@@ -70,26 +66,38 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
   }
   const theme = obstacleTheme(s)
   const base = obstacleBases?.[theme]
+  const hero = s.mode === 'play' ? s.hero : undefined
+  const resetDecorAlpha = ctx.globalAlpha !== 1
+  let hasRims = false
+  let contactX = 0, contactY = 0, contactRadius = 0, contactAngle: number | undefined
   for (const o of nearbyObstacles(s.currentScene, centerX, centerY, extent)) {
     const x = o.x + ox
     const y = o.y + oy
     if (x < -110 || x > W + 110 || y < -180 || y > H + 80) continue
     // The shaded plinth exposes the collision footprint, not a second scenery sprite.
-    if (base) ctx.drawImage(base, x - o.r * 1.5, y - o.r * 1.5, o.r * 3, o.r * 3)
+    if (base) paintObstacleBase(ctx, base, x, y, o.r)
     if (authoredDecor && decor) {
       // Decoration is visual only: authoritative collision still uses the original obstacle.
-      ctx.save()
-      ctx.globalAlpha = 1
+      if (resetDecorAlpha) { ctx.save(); ctx.globalAlpha = 1 }
       const sourceSide = decor.naturalHeight
       ctx.drawImage(decor, (o.variant % 4) * sourceSide, 0, sourceSide, sourceSide, x - 55, y - 105, 110, 110)
-      ctx.restore()
+      if (resetDecorAlpha) ctx.restore()
     } else if (s.currentScene === 0 && o.variant === 0) ctx.drawImage(props.tree, x - 90, y - 207, 181, 216)
     else if (s.currentScene === 0 && o.variant === 1) ctx.drawImage(props.ruin, x - 46, y - 114, 92, 121)
     else if (s.currentScene === 1 && o.variant === 1) ctx.drawImage(props.crystal, x - 34, y - 90, 68, 95)
     else if (s.currentScene === 2 && o.variant === 2) ctx.drawImage(props.crystal, x - 38, y - 105, 76, 110)
     else ctx.drawImage(biome.landmark, x - 72, y - 156, 144, 176)
-    paintObstacleEdge(ctx, o, ox, oy, theme, s.mode === 'play' ? s.hero : undefined)
+    if (!hasRims) { ctx.beginPath(); hasRims = true }
+    appendObstacleRim(ctx, x, y, o.r)
+    // Obstacle circles plus the hero radius cannot overlap in the current grid.
+    // Keep just the first actual contact, without allocating a result per sprite.
+    if (hero && contactAngle === undefined) {
+      contactAngle = obstacleContactAngle(o, hero)
+      if (contactAngle !== undefined) { contactX = x; contactY = y; contactRadius = o.r }
+    }
   }
+  if (hasRims) strokeObstacleRims(ctx, theme)
+  if (contactAngle !== undefined) paintObstacleContact(ctx, contactX, contactY, contactRadius, contactAngle)
 }
 
 export function drawWorldMarkers(ctx: Ctx2D, s: GameState, ox: number, oy: number, world?: WorldRuntimeImages, reduced = false, flashing = false): void {

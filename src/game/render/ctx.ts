@@ -7,4 +7,4 @@ export type Ctx2D = Pick<
   | 'createLinearGradient' | 'createRadialGradient'
   | 'fillStyle' | 'strokeStyle' | 'lineWidth' | 'lineCap' | 'lineJoin' | 'globalAlpha'
   | 'globalCompositeOperation' | 'shadowBlur' | 'shadowColor' | 'textAlign' | 'font' | 'filter'
->
+> & Partial<Pick<CanvasRenderingContext2D, 'createPattern'>>

@@ -42,3 +42,11 @@ Continues the always-loaded `realtime-performance.md`; section numbers are kept 
 ## Terrain blocking readability
 
 Terrain decoration and its blocking boundary have separate visual jobs. Preserve the existing collision provider's exact world-space center/radius; a tall sprite, cast shadow or decorative perspective must not become a second hitbox. Keep authored scenery and use a bounded, renderer-owned cached material/depth treatment. Chapter-specific terrain takes precedence over underlying biome colors. Use a stable shape-based contact cue only at the actual boundary when movement points into it, never proximity alone, blinking danger colors or damage-like flashes. Keep hazard/warning geometry visually distinct and above terrain feedback, retain feedback with Reduced Motion, and test circle parity, chapter priority, offscreen culling, cache bounds and the real player movement path. Do not introduce a second Three.js/Pixi loop solely for terrain aesthetics.
+
+For Canvas terrain, reuse one native repeating ground pattern per context and source
+transition; keep the same texture/phase with the tiled fallback. Batch same-color
+collision rims as disconnected subpaths and paint the true contact arc separately
+in the foreground. Trim transparent cache margins without reducing visible density.
+To compare published builds reproducibly, serve each ES5 artifact separately and run
+`BASELINE_URL=… EDITION_URL=… node scripts/es5-terrain-browser-perf.mjs`; the
+reported counts are Canvas API submissions, not GPU calls or physical-device FPS.
