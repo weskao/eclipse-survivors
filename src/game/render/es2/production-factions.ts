@@ -1,4 +1,4 @@
-import { evolvedMonsterActions, evolvedMonsterCue } from './evolved-monster-art'
+import { evolvedMonsterActions, evolvedMonsterBody, evolvedMonsterCue } from './evolved-monster-art'
 import type { EnemyRigReview } from '../enemy-skeleton-review'
 import { drawEnergyMissile } from '../energy-art'
 import { applyEnemyDeathPose, applyEnemyPose, applyEnemyRecoil, enemyWeight } from '../enemy-motion'
@@ -79,7 +79,7 @@ export function loadProductionFactionArt(makeImage: () => HTMLImageElement = () 
 export function factionVariantArtworkUrl(id: keyof typeof FACTION_VARIANT_RULES): Promise<string> | undefined {
   const load = variantReviewLoaders[`../../../assets/es5/batch-05/${id}@3x.webp`]
     ?? variantReviewLoaders[`../../../assets/es5/stage-05-review/${id}@3x.webp`]
-  return load?.()
+  return evolvedMonsterBody(id) ?? load?.()
 }
 
 export async function loadFactionVariantReviewArt(

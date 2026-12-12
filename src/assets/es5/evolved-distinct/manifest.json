@@ -1,0 +1,1886 @@
+{
+  "method": "Original generated RGBA pose sheet, cropped and packed without upscaling",
+  "assets": {
+    "phantom-hunter": {
+      "sourceSha256": "d85dd0269ae8992169acbe5e69e72296e227ea654e23e027aea44f639730177c",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 426,
+      "logicalSize": 146,
+      "body": {
+        "file": "phantom-hunter@3x.webp",
+        "sha256": "aa85043b7411487f798484ab5aae5ebbc9da6eab3e44abab663fe815181cd694",
+        "size": [
+          2628,
+          438
+        ]
+      },
+      "action": {
+        "file": "phantom-hunter-actions@3x.webp",
+        "sha256": "ca802eb4d579ebb878292f355575ce0a75063a1142979a8d09305b0b994549bd",
+        "size": [
+          876,
+          438
+        ]
+      },
+      "portrait": {
+        "file": "phantom-hunter-portrait@3x.webp",
+        "sha256": "6d9b97275a51439cf2fb1a3e0070970b9dca6182437f28f670b0dd645897c46d",
+        "size": [
+          438,
+          438
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            16,
+            106,
+            334,
+            450
+          ],
+          "sourceContentSize": [
+            318,
+            344
+          ],
+          "tileContentBounds": [
+            60,
+            82,
+            378,
+            426
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            393,
+            108,
+            702,
+            448
+          ],
+          "sourceContentSize": [
+            309,
+            340
+          ],
+          "tileContentBounds": [
+            64,
+            86,
+            373,
+            426
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            766,
+            124,
+            1104,
+            452
+          ],
+          "sourceContentSize": [
+            338,
+            328
+          ],
+          "tileContentBounds": [
+            50,
+            98,
+            388,
+            426
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1145,
+            130,
+            1535,
+            451
+          ],
+          "sourceContentSize": [
+            390,
+            321
+          ],
+          "tileContentBounds": [
+            24,
+            105,
+            414,
+            426
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            20,
+            625,
+            374,
+            958
+          ],
+          "sourceContentSize": [
+            354,
+            333
+          ],
+          "tileContentBounds": [
+            42,
+            93,
+            396,
+            426
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            405,
+            635,
+            739,
+            957
+          ],
+          "sourceContentSize": [
+            334,
+            322
+          ],
+          "tileContentBounds": [
+            52,
+            104,
+            386,
+            426
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            785,
+            617,
+            1121,
+            956
+          ],
+          "sourceContentSize": [
+            336,
+            339
+          ],
+          "tileContentBounds": [
+            51,
+            87,
+            387,
+            426
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1146,
+            766,
+            1531,
+            947
+          ],
+          "sourceContentSize": [
+            385,
+            181
+          ],
+          "tileContentBounds": [
+            26,
+            245,
+            411,
+            426
+          ]
+        }
+      ],
+      "cropMode": "transparent gaps"
+    },
+    "night-sniper": {
+      "sourceSha256": "51a141662ca60586145d51df1e75d506edcdd673e2f29f0633c0c1cd240d1f2e",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 450,
+      "logicalSize": 154,
+      "body": {
+        "file": "night-sniper@3x.webp",
+        "sha256": "7eda984847c21aebd4802495897b9afdb67e56076c4bc92cbb0af0e2be75a77a",
+        "size": [
+          2772,
+          462
+        ]
+      },
+      "action": {
+        "file": "night-sniper-actions@3x.webp",
+        "sha256": "91297b4382c223a4bfc4e05561b8385b16be68e8d4c377e4a4fa8e87bd385fe2",
+        "size": [
+          924,
+          462
+        ]
+      },
+      "portrait": {
+        "file": "night-sniper-portrait@3x.webp",
+        "sha256": "73d52c31045761b9e3c31cadc2d4baf95989a8dcfa24a32dbf25c7fb98e8744c",
+        "size": [
+          462,
+          462
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            79,
+            13,
+            301,
+            484
+          ],
+          "sourceContentSize": [
+            222,
+            471
+          ],
+          "tileContentBounds": [
+            127,
+            8,
+            335,
+            450
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            440,
+            18,
+            663,
+            487
+          ],
+          "sourceContentSize": [
+            223,
+            469
+          ],
+          "tileContentBounds": [
+            126,
+            8,
+            336,
+            450
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            793,
+            22,
+            1077,
+            483
+          ],
+          "sourceContentSize": [
+            284,
+            461
+          ],
+          "tileContentBounds": [
+            95,
+            8,
+            367,
+            450
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1170,
+            10,
+            1529,
+            485
+          ],
+          "sourceContentSize": [
+            359,
+            475
+          ],
+          "tileContentBounds": [
+            64,
+            8,
+            398,
+            450
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            23,
+            534,
+            335,
+            997
+          ],
+          "sourceContentSize": [
+            312,
+            463
+          ],
+          "tileContentBounds": [
+            82,
+            8,
+            380,
+            450
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            403,
+            519,
+            737,
+            998
+          ],
+          "sourceContentSize": [
+            334,
+            479
+          ],
+          "tileContentBounds": [
+            77,
+            8,
+            385,
+            450
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            781,
+            538,
+            1070,
+            1000
+          ],
+          "sourceContentSize": [
+            289,
+            462
+          ],
+          "tileContentBounds": [
+            93,
+            8,
+            369,
+            450
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1120,
+            815,
+            1529,
+            984
+          ],
+          "sourceContentSize": [
+            409,
+            169
+          ],
+          "tileContentBounds": [
+            26,
+            281,
+            435,
+            450
+          ]
+        }
+      ],
+      "cropMode": "transparent gaps"
+    },
+    "corruption-apostle": {
+      "sourceSha256": "816b353beb787068007a6b635be4b38e0977856249519cccb6fec5b28a3dd3dd",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 516,
+      "logicalSize": 176,
+      "body": {
+        "file": "corruption-apostle@3x.webp",
+        "sha256": "18ab3423bf9400c17b202e65d8aad624db5055cc34e8345eb56760c6f2f34a60",
+        "size": [
+          3168,
+          528
+        ]
+      },
+      "action": {
+        "file": "corruption-apostle-actions@3x.webp",
+        "sha256": "037b45ee8f52eb7f3d6bf70c13876717674f3d6a07b0cef9f8f52ca023a3e825",
+        "size": [
+          1056,
+          528
+        ]
+      },
+      "portrait": {
+        "file": "corruption-apostle-portrait@3x.webp",
+        "sha256": "a751e68d3ed555884e72d9bc7f72a5e0840fa3be401880840fd0e0f39333f774",
+        "size": [
+          528,
+          528
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            30,
+            11,
+            296,
+            484
+          ],
+          "sourceContentSize": [
+            266,
+            473
+          ],
+          "tileContentBounds": [
+            131,
+            43,
+            397,
+            516
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            416,
+            11,
+            690,
+            483
+          ],
+          "sourceContentSize": [
+            274,
+            472
+          ],
+          "tileContentBounds": [
+            127,
+            44,
+            401,
+            516
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            769,
+            16,
+            1074,
+            482
+          ],
+          "sourceContentSize": [
+            305,
+            466
+          ],
+          "tileContentBounds": [
+            111,
+            50,
+            416,
+            516
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1150,
+            18,
+            1526,
+            482
+          ],
+          "sourceContentSize": [
+            376,
+            464
+          ],
+          "tileContentBounds": [
+            76,
+            52,
+            452,
+            516
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            20,
+            530,
+            306,
+            996
+          ],
+          "sourceContentSize": [
+            286,
+            466
+          ],
+          "tileContentBounds": [
+            121,
+            50,
+            407,
+            516
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            398,
+            509,
+            707,
+            995
+          ],
+          "sourceContentSize": [
+            309,
+            486
+          ],
+          "tileContentBounds": [
+            109,
+            30,
+            418,
+            516
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            779,
+            549,
+            1101,
+            992
+          ],
+          "sourceContentSize": [
+            322,
+            443
+          ],
+          "tileContentBounds": [
+            103,
+            73,
+            425,
+            516
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1125,
+            796,
+            1527,
+            992
+          ],
+          "sourceContentSize": [
+            402,
+            196
+          ],
+          "tileContentBounds": [
+            63,
+            320,
+            465,
+            516
+          ]
+        }
+      ],
+      "cropMode": "transparent gaps"
+    },
+    "astral-artillery": {
+      "sourceSha256": "cee3b6993fa80bfb97018d8d5b6c891c56c39784440831a65d0b6f44fef93db0",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 582,
+      "logicalSize": 198,
+      "body": {
+        "file": "astral-artillery@3x.webp",
+        "sha256": "6624606b4d9752cd67e1c1a7e29bf76b3c50c63533b4ca49d9e0c20d88ba884b",
+        "size": [
+          3564,
+          594
+        ]
+      },
+      "action": {
+        "file": "astral-artillery-actions@3x.webp",
+        "sha256": "faa8003812c6417983f311315c251ade58570faf9bb93d6d0b900ade5696bec4",
+        "size": [
+          1188,
+          594
+        ]
+      },
+      "portrait": {
+        "file": "astral-artillery-portrait@3x.webp",
+        "sha256": "525071b5953fa2f092894e9e34acd643ae7576295b83a4977ee0d2ac413cac11",
+        "size": [
+          594,
+          594
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            44,
+            39,
+            339,
+            450
+          ],
+          "sourceContentSize": [
+            295,
+            411
+          ],
+          "tileContentBounds": [
+            149,
+            171,
+            444,
+            582
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            431,
+            38,
+            722,
+            445
+          ],
+          "sourceContentSize": [
+            291,
+            407
+          ],
+          "tileContentBounds": [
+            151,
+            175,
+            442,
+            582
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            805,
+            36,
+            1101,
+            448
+          ],
+          "sourceContentSize": [
+            296,
+            412
+          ],
+          "tileContentBounds": [
+            149,
+            170,
+            445,
+            582
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1193,
+            37,
+            1524,
+            446
+          ],
+          "sourceContentSize": [
+            331,
+            409
+          ],
+          "tileContentBounds": [
+            131,
+            173,
+            462,
+            582
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            48,
+            552,
+            344,
+            959
+          ],
+          "sourceContentSize": [
+            296,
+            407
+          ],
+          "tileContentBounds": [
+            149,
+            175,
+            445,
+            582
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            422,
+            554,
+            723,
+            956
+          ],
+          "sourceContentSize": [
+            301,
+            402
+          ],
+          "tileContentBounds": [
+            146,
+            180,
+            447,
+            582
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            789,
+            564,
+            1118,
+            944
+          ],
+          "sourceContentSize": [
+            329,
+            380
+          ],
+          "tileContentBounds": [
+            132,
+            202,
+            461,
+            582
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1163,
+            650,
+            1525,
+            918
+          ],
+          "sourceContentSize": [
+            362,
+            268
+          ],
+          "tileContentBounds": [
+            116,
+            314,
+            478,
+            582
+          ]
+        }
+      ],
+      "cropMode": "transparent gaps"
+    },
+    "spellguard": {
+      "sourceSha256": "186b262ced8bc5bebc57254f10d31bf6b8417e30c885325e62c307681dabccd1",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 582,
+      "logicalSize": 198,
+      "body": {
+        "file": "spellguard@3x.webp",
+        "sha256": "deae7bd43b0293d4c2edeee854f97157cdc007f41ddfd166fa43d1146bd9b842",
+        "size": [
+          3564,
+          594
+        ]
+      },
+      "action": {
+        "file": "spellguard-actions@3x.webp",
+        "sha256": "ae4e734b8d258395e2654a497ca393b6d78d021e671ad9acc3e8a3014f5bba8f",
+        "size": [
+          1188,
+          594
+        ]
+      },
+      "portrait": {
+        "file": "spellguard-portrait@3x.webp",
+        "sha256": "b88954d743854d7e8c9db7a0f20ac207812076d14d5d1f031c4bbe23d9198c39",
+        "size": [
+          594,
+          594
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            37,
+            88,
+            345,
+            446
+          ],
+          "sourceContentSize": [
+            308,
+            358
+          ],
+          "tileContentBounds": [
+            143,
+            224,
+            451,
+            582
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            401,
+            90,
+            731,
+            446
+          ],
+          "sourceContentSize": [
+            330,
+            356
+          ],
+          "tileContentBounds": [
+            132,
+            226,
+            462,
+            582
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            775,
+            59,
+            1114,
+            443
+          ],
+          "sourceContentSize": [
+            339,
+            384
+          ],
+          "tileContentBounds": [
+            127,
+            198,
+            466,
+            582
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1159,
+            103,
+            1530,
+            447
+          ],
+          "sourceContentSize": [
+            371,
+            344
+          ],
+          "tileContentBounds": [
+            111,
+            238,
+            482,
+            582
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            16,
+            608,
+            348,
+            951
+          ],
+          "sourceContentSize": [
+            332,
+            343
+          ],
+          "tileContentBounds": [
+            131,
+            239,
+            463,
+            582
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            394,
+            584,
+            736,
+            955
+          ],
+          "sourceContentSize": [
+            342,
+            371
+          ],
+          "tileContentBounds": [
+            126,
+            211,
+            468,
+            582
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            776,
+            598,
+            1087,
+            953
+          ],
+          "sourceContentSize": [
+            311,
+            355
+          ],
+          "tileContentBounds": [
+            141,
+            227,
+            452,
+            582
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1138,
+            767,
+            1527,
+            985
+          ],
+          "sourceContentSize": [
+            389,
+            218
+          ],
+          "tileContentBounds": [
+            102,
+            364,
+            491,
+            582
+          ]
+        }
+      ],
+      "cropMode": "transparent gaps"
+    },
+    "frost-weaver": {
+      "sourceSha256": "c7e14b44cdbb2fb25a07d61e4c483e00afc191cd8b847067231fee7f77734a7c",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 486,
+      "logicalSize": 166,
+      "body": {
+        "file": "frost-weaver@3x.webp",
+        "sha256": "7f15d0702e4a4eed54aebf7f5c959af5215b2fca57ee0d196e54b2b9ddf88b86",
+        "size": [
+          2988,
+          498
+        ]
+      },
+      "action": {
+        "file": "frost-weaver-actions@3x.webp",
+        "sha256": "893933e04f69908a0f4a2c7ec470aee9224a896a7f4e55bb253dd6d85af8ee0e",
+        "size": [
+          996,
+          498
+        ]
+      },
+      "portrait": {
+        "file": "frost-weaver-portrait@3x.webp",
+        "sha256": "5ed72c0e0fdcb68940af14fe9fe03cc5bf2b7d937612726afe39d45c02fc20b7",
+        "size": [
+          498,
+          498
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            50,
+            6,
+            338,
+            467
+          ],
+          "sourceContentSize": [
+            288,
+            461
+          ],
+          "tileContentBounds": [
+            105,
+            25,
+            393,
+            486
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            432,
+            6,
+            724,
+            466
+          ],
+          "sourceContentSize": [
+            292,
+            460
+          ],
+          "tileContentBounds": [
+            103,
+            26,
+            395,
+            486
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            768,
+            8,
+            1073,
+            471
+          ],
+          "sourceContentSize": [
+            305,
+            463
+          ],
+          "tileContentBounds": [
+            96,
+            23,
+            401,
+            486
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1147,
+            15,
+            1534,
+            471
+          ],
+          "sourceContentSize": [
+            387,
+            456
+          ],
+          "tileContentBounds": [
+            55,
+            30,
+            442,
+            486
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            21,
+            524,
+            341,
+            992
+          ],
+          "sourceContentSize": [
+            320,
+            468
+          ],
+          "tileContentBounds": [
+            89,
+            18,
+            409,
+            486
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            423,
+            517,
+            697,
+            990
+          ],
+          "sourceContentSize": [
+            274,
+            473
+          ],
+          "tileContentBounds": [
+            112,
+            13,
+            386,
+            486
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            751,
+            549,
+            1114,
+            988
+          ],
+          "sourceContentSize": [
+            363,
+            439
+          ],
+          "tileContentBounds": [
+            67,
+            47,
+            430,
+            486
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1114,
+            757,
+            1532,
+            939
+          ],
+          "sourceContentSize": [
+            418,
+            182
+          ],
+          "tileContentBounds": [
+            40,
+            304,
+            458,
+            486
+          ]
+        }
+      ],
+      "cropMode": "soft edge at spell boundary"
+    },
+    "void-walker": {
+      "sourceSha256": "e8911476e15c190be60645fdb6c5009b5946fe8235b032ab284e349fbfda3eae",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 444,
+      "logicalSize": 152,
+      "body": {
+        "file": "void-walker@3x.webp",
+        "sha256": "6983ed5f0b7644e64f4cfefe224c0b29779e7bcc4be6c3c98262a8f6dedaff3e",
+        "size": [
+          2736,
+          456
+        ]
+      },
+      "action": {
+        "file": "void-walker-actions@3x.webp",
+        "sha256": "dfdeef3e377e6afa896b6bfd75bf28a3c08014c2fcc97900aaa42e0a422e09e6",
+        "size": [
+          912,
+          456
+        ]
+      },
+      "portrait": {
+        "file": "void-walker-portrait@3x.webp",
+        "sha256": "a4b60ef178a01800774957b641e82e73c7120ccd4bc055e7547d3899f7c89828",
+        "size": [
+          456,
+          456
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            15,
+            10,
+            316,
+            453
+          ],
+          "sourceContentSize": [
+            301,
+            443
+          ],
+          "tileContentBounds": [
+            80,
+            8,
+            376,
+            444
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            407,
+            14,
+            686,
+            453
+          ],
+          "sourceContentSize": [
+            279,
+            439
+          ],
+          "tileContentBounds": [
+            89,
+            8,
+            366,
+            444
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            760,
+            15,
+            1073,
+            447
+          ],
+          "sourceContentSize": [
+            313,
+            432
+          ],
+          "tileContentBounds": [
+            71,
+            12,
+            384,
+            444
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1101,
+            46,
+            1533,
+            448
+          ],
+          "sourceContentSize": [
+            432,
+            402
+          ],
+          "tileContentBounds": [
+            12,
+            42,
+            444,
+            444
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            20,
+            514,
+            368,
+            956
+          ],
+          "sourceContentSize": [
+            348,
+            442
+          ],
+          "tileContentBounds": [
+            56,
+            8,
+            399,
+            444
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            395,
+            496,
+            698,
+            954
+          ],
+          "sourceContentSize": [
+            303,
+            458
+          ],
+          "tileContentBounds": [
+            84,
+            8,
+            372,
+            444
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            748,
+            540,
+            1083,
+            953
+          ],
+          "sourceContentSize": [
+            335,
+            413
+          ],
+          "tileContentBounds": [
+            60,
+            31,
+            395,
+            444
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1054,
+            795,
+            1525,
+            947
+          ],
+          "sourceContentSize": [
+            471,
+            152
+          ],
+          "tileContentBounds": [
+            10,
+            303,
+            446,
+            444
+          ]
+        }
+      ],
+      "cropMode": "separated connected shapes"
+    },
+    "ragebreaker": {
+      "sourceSha256": "fe1e01d043cb81652af83d936eff8d41c076b6ba23d7c6df4ff2efba94becfe5",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 504,
+      "logicalSize": 172,
+      "body": {
+        "file": "ragebreaker@3x.webp",
+        "sha256": "282c36156a2d2f7c643d991059252bfcc3e2319055c6589b2f75b2e8f078b811",
+        "size": [
+          3096,
+          516
+        ]
+      },
+      "action": {
+        "file": "ragebreaker-actions@3x.webp",
+        "sha256": "f5cf55f720d79b58a177ea483e2abc022322f50308d3b2553a34113ae585e2e1",
+        "size": [
+          1032,
+          516
+        ]
+      },
+      "portrait": {
+        "file": "ragebreaker-portrait@3x.webp",
+        "sha256": "c08b9d66be780e5850b597375e734689796c914e60c9c3a87d47b4bec60f36f5",
+        "size": [
+          516,
+          516
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            14,
+            107,
+            364,
+            451
+          ],
+          "sourceContentSize": [
+            350,
+            344
+          ],
+          "tileContentBounds": [
+            83,
+            160,
+            433,
+            504
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            409,
+            109,
+            741,
+            449
+          ],
+          "sourceContentSize": [
+            332,
+            340
+          ],
+          "tileContentBounds": [
+            92,
+            164,
+            424,
+            504
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            775,
+            46,
+            1123,
+            451
+          ],
+          "sourceContentSize": [
+            348,
+            405
+          ],
+          "tileContentBounds": [
+            84,
+            99,
+            432,
+            504
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1131,
+            121,
+            1527,
+            449
+          ],
+          "sourceContentSize": [
+            396,
+            328
+          ],
+          "tileContentBounds": [
+            60,
+            176,
+            456,
+            504
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            18,
+            616,
+            375,
+            958
+          ],
+          "sourceContentSize": [
+            357,
+            342
+          ],
+          "tileContentBounds": [
+            79,
+            162,
+            436,
+            504
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            397,
+            611,
+            759,
+            948
+          ],
+          "sourceContentSize": [
+            362,
+            337
+          ],
+          "tileContentBounds": [
+            77,
+            167,
+            439,
+            504
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            777,
+            610,
+            1118,
+            972
+          ],
+          "sourceContentSize": [
+            341,
+            362
+          ],
+          "tileContentBounds": [
+            87,
+            142,
+            428,
+            504
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1135,
+            749,
+            1529,
+            977
+          ],
+          "sourceContentSize": [
+            394,
+            228
+          ],
+          "tileContentBounds": [
+            61,
+            276,
+            455,
+            504
+          ]
+        }
+      ],
+      "cropMode": "transparent gaps"
+    },
+    "abyss-priest": {
+      "sourceSha256": "c1994eb6d2c1da02bd39a15ee35755543503a100f58e0773fd492f24d2802bfc",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 492,
+      "logicalSize": 168,
+      "body": {
+        "file": "abyss-priest@3x.webp",
+        "sha256": "045509cedeec375b890a9921bae5bbd05c6e86ba6dba3672d62b7c0ec5c43f81",
+        "size": [
+          3024,
+          504
+        ]
+      },
+      "action": {
+        "file": "abyss-priest-actions@3x.webp",
+        "sha256": "f120f717fd02b0b5c121283a7eabb5b68b07b100aaa29c31e9cf93ea4b056d92",
+        "size": [
+          1008,
+          504
+        ]
+      },
+      "portrait": {
+        "file": "abyss-priest-portrait@3x.webp",
+        "sha256": "bd118207614e8022c3eaa7d9c624b6c91ffd023ff4d3085ca8dcec429b3215aa",
+        "size": [
+          504,
+          504
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            21,
+            7,
+            311,
+            480
+          ],
+          "sourceContentSize": [
+            290,
+            473
+          ],
+          "tileContentBounds": [
+            107,
+            19,
+            397,
+            492
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            403,
+            7,
+            696,
+            480
+          ],
+          "sourceContentSize": [
+            293,
+            473
+          ],
+          "tileContentBounds": [
+            105,
+            19,
+            398,
+            492
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            775,
+            7,
+            1078,
+            481
+          ],
+          "sourceContentSize": [
+            303,
+            474
+          ],
+          "tileContentBounds": [
+            100,
+            18,
+            403,
+            492
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1152,
+            7,
+            1526,
+            487
+          ],
+          "sourceContentSize": [
+            374,
+            480
+          ],
+          "tileContentBounds": [
+            65,
+            12,
+            439,
+            492
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            22,
+            519,
+            366,
+            1000
+          ],
+          "sourceContentSize": [
+            344,
+            481
+          ],
+          "tileContentBounds": [
+            80,
+            11,
+            424,
+            492
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            415,
+            519,
+            722,
+            1003
+          ],
+          "sourceContentSize": [
+            307,
+            484
+          ],
+          "tileContentBounds": [
+            98,
+            8,
+            405,
+            492
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            786,
+            533,
+            1114,
+            994
+          ],
+          "sourceContentSize": [
+            328,
+            461
+          ],
+          "tileContentBounds": [
+            88,
+            31,
+            416,
+            492
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1127,
+            786,
+            1519,
+            957
+          ],
+          "sourceContentSize": [
+            392,
+            171
+          ],
+          "tileContentBounds": [
+            56,
+            321,
+            448,
+            492
+          ]
+        }
+      ],
+      "cropMode": "transparent gaps"
+    },
+    "molten-bomber": {
+      "sourceSha256": "f3d53f0898ab985c954d9a2fe2fb541a34782a55d3ad87cc5c10c77ba6e1c4c7",
+      "sourceDimensions": [
+        1536,
+        1024
+      ],
+      "baseline": 414,
+      "logicalSize": 142,
+      "body": {
+        "file": "molten-bomber@3x.webp",
+        "sha256": "7de533e479509b0906ee915689eb483aec4e50a51064fd508b277c6e5934106f",
+        "size": [
+          2556,
+          426
+        ]
+      },
+      "action": {
+        "file": "molten-bomber-actions@3x.webp",
+        "sha256": "6918547b7357a673da97f557ad321881a36eab1357de7c53467042defe58b6e3",
+        "size": [
+          852,
+          426
+        ]
+      },
+      "portrait": {
+        "file": "molten-bomber-portrait@3x.webp",
+        "sha256": "fa9cc01d98bfbf59aed11bad975eaae19d62674ebfd36df2afddf86c8f54b7c9",
+        "size": [
+          426,
+          426
+        ]
+      },
+      "frames": [
+        {
+          "pose": "approach-0",
+          "sourceRect": [
+            47,
+            55,
+            311,
+            464
+          ],
+          "sourceContentSize": [
+            264,
+            409
+          ],
+          "tileContentBounds": [
+            82,
+            8,
+            344,
+            414
+          ]
+        },
+        {
+          "pose": "approach-1",
+          "sourceRect": [
+            418,
+            56,
+            697,
+            461
+          ],
+          "sourceContentSize": [
+            279,
+            405
+          ],
+          "tileContentBounds": [
+            73,
+            9,
+            352,
+            414
+          ]
+        },
+        {
+          "pose": "windup",
+          "sourceRect": [
+            725,
+            57,
+            1098,
+            463
+          ],
+          "sourceContentSize": [
+            373,
+            406
+          ],
+          "tileContentBounds": [
+            26,
+            8,
+            399,
+            414
+          ]
+        },
+        {
+          "pose": "release",
+          "sourceRect": [
+            1131,
+            81,
+            1521,
+            466
+          ],
+          "sourceContentSize": [
+            390,
+            385
+          ],
+          "tileContentBounds": [
+            18,
+            29,
+            408,
+            414
+          ]
+        },
+        {
+          "pose": "recovery",
+          "sourceRect": [
+            36,
+            548,
+            356,
+            975
+          ],
+          "sourceContentSize": [
+            320,
+            427
+          ],
+          "tileContentBounds": [
+            61,
+            8,
+            365,
+            414
+          ]
+        },
+        {
+          "pose": "charged",
+          "sourceRect": [
+            383,
+            548,
+            697,
+            970
+          ],
+          "sourceContentSize": [
+            314,
+            422
+          ],
+          "tileContentBounds": [
+            62,
+            8,
+            364,
+            414
+          ]
+        },
+        {
+          "pose": "hit",
+          "sourceRect": [
+            730,
+            573,
+            1077,
+            968
+          ],
+          "sourceContentSize": [
+            347,
+            395
+          ],
+          "tileContentBounds": [
+            39,
+            19,
+            386,
+            414
+          ]
+        },
+        {
+          "pose": "land",
+          "sourceRect": [
+            1107,
+            709,
+            1532,
+            982
+          ],
+          "sourceContentSize": [
+            425,
+            273
+          ],
+          "tileContentBounds": [
+            10,
+            153,
+            416,
+            414
+          ]
+        }
+      ],
+      "cropMode": "transparent gaps"
+    }
+  },
+  "encoding": "WebP q94 combat RGB with exact alpha; lossless portrait from first decoded combat cell"
+}

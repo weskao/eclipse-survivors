@@ -21,6 +21,42 @@ additional action source. Original faction art and mechanics are unchanged.
 | Night Sniper | Bow and arrow | Bow recoil and low kneel |
 | Corruption Apostle | Toxic spore | Hunched recoil and settled spores |
 
+### Revised silhouettes
+
+The legacy versus ES5 audit compared 80 distinct decoded faction cels to 164
+existing frames, including ordinary combat and earlier faction poses. No
+decoded, alpha-cropped cel was a direct match, but the shared costumes,
+palettes and silhouettes were too similar for quick recognition in combat.
+The replacement set gives each D2 role its own body and equipment from
+movement through impact and grounded defeat:
+
+| Identity | Visible distinction |
+|---|---|
+| Molten Bomber | Heavy kiln armor and an ember charge instead of an imp tail |
+| Void Walker | Walking eclipse mask and split disk instead of a wispy hood |
+| Frost Weaver | Crystalline crown, armored skirt, and ice spindle |
+| Ragebreaker | Rust furnace hood and square maul instead of a halo and curved axe |
+| Astral Artillery | Teal brass siege automaton instead of the purple crystal golem |
+| Spellguard | Bronze tower helm and round jade ward shield |
+| Phantom Hunter | Low reptilian outline with bird-bone mask and paired blades |
+| Abyss Priest | Teal and ivory vestments with an amber void lantern |
+| Night Sniper | Ivory crescent longbow and midnight-blue gear |
+| Corruption Apostle | Upright censer cleric with copper crown and amber sac |
+
+The `evolved-distinct` manifest pins the source sheet and each built body,
+action atlas and portrait hash. Use `scripts/pack-es5-distinct-art.py` to reproduce
+packing from the source sheets. Cutting uses transparent gaps or isolated shape
+masks, with no upscaling. Each portrait is a lossless exact decode of the first
+newly packed combat cel. The six living cels and two action cels retain the
+same renderer phase order and 3× tile sizes; combat rules, spawn timings,
+projectile mechanics, and warning geometry are unchanged. Original forms,
+chapter bosses and the existing dedicated skill badges are not replaced.
+
+Use `scripts/es5-evolved-motion-browser.mjs` against a localhost ES5 DEV launch
+to verify that the real Canvas renderer selects each of the eight new cels and
+matches its Bestiary portrait. This is a controlled state-coverage test, not an
+assertion that all eight states were encountered in an ordinary run.
+
 The release check admits the exact bytes for the explicit local ES5 build
 only. Their presence does not change the default public build, authorize
 deployment, or alter the existing campaign unlock rules. The D2 route

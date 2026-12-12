@@ -22,6 +22,18 @@ for (const dir of ['evolved-portraits', 'evolved-cues', 'evolved-actions']) {
   if (!existsSync(new URL(dir + '/manifest.json', source))) continue
   for (const { file, sha256 } of Object.values(readManifest(dir + '/manifest.json'))) admit(dir + '/' + file, sha256)
 }
+const distinct = readManifest('evolved-distinct/manifest.json')
+const legacyVariantIds = ['batch-05', 'stage-05-review'].flatMap(dir => Object.keys(readManifest(dir + '/manifest.json')))
+assert.deepEqual(Object.keys(distinct).sort(), legacyVariantIds.sort(), 'Every ES5 variant needs its own revised body, actions and portrait')
+const distinctDigests = new Set()
+for (const [id, { body, action, portrait }] of Object.entries(distinct)) {
+  assert.deepEqual([body.file, action.file, portrait.file], [id + '@3x.webp', id + '-actions@3x.webp', id + '-portrait@3x.webp'])
+  for (const { file, sha256 } of [body, action, portrait]) {
+    assert.ok(!distinctDigests.has(sha256) && !exact.some(entry => entry.digest === sha256), 'Revised ES5 art must not reuse an older file or another new sprite: ' + file)
+    distinctDigests.add(sha256)
+    admit('evolved-distinct/' + file, sha256)
+  }
+}
 for (const id of ['celestial-archon', 'eclipse-devourer']) {
   const dir = 'chapter-bosses/' + id
   for (const { file, sha256 } of Object.values(readManifest(dir + '/native-manifest.json'))) admit(dir + '/' + file, sha256)
