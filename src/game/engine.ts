@@ -21,7 +21,8 @@ import { chapterPreviewSettings } from './chapter-preview-settings'
 import { BOSS_PHASE_PALETTE } from './audio/boss-phase-sample'
 import { createEs2AudioAdapter } from './audio/es2/adapter'
 import { difficultyScoreScene, trialScoreScene, mythicScoreScene, heroTrialScoreScene } from './audio/es2/score'
-import type { AudioSystem } from './audio/types'
+import type { AudioSystem, SettingsStorage } from './audio/types'
+import { attachUiFeedback, es5UiEnabled, es5UiIndex, type Es5UiCue } from './audio/es5-interface'
 import { attack, damageHero, dash as heroDash, hit, previewBasicAttackAim } from './combat'
 import { clearHeroImpact, healthCriticalVersion, rollIncomingCritical, sampleHeroImpact } from './health-impact'
 import { isLowHealthDanger } from './low-health'
@@ -266,6 +267,9 @@ export type ApexHostInput = ApexHostRequest & {
 }
 
 export interface Engine extends GameCommands {
+  togglePause(feedback?: boolean): void
+  selectHero(id: HeroId, feedback?: boolean): void
+  selectRunMode(mode: RunModeId, feedback?: boolean): void
   /** Preview-only chapter host; its on-screen settings must not modify normal play. */
   readonly chapterSandbox?: true
   readonly campaignChapter?: CampaignRouteId
@@ -314,7 +318,35 @@ function createBgm(source: string): HTMLAudioElement {
 
 const pad2 = (n: number): string => String(n).padStart(2, '0')
 
-export function createEngine(opts: { audio?: AudioSystem; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; eclipseScreening?: true; chapterScreening?: true; campaignChapter?: CampaignRouteId; apex?: ApexHostInput; buildLab?: true; heroTrials?: true; diagnosticDamageSources?: boolean; screeningDifficulty?: DifficultyId; screeningVariantShare?: number; endgameScreening?: true; difficultyScreening?: 'preview' | 'progression'; masteryScreening?: { difficulty: MasteryDifficultyId; bossId: BossId; oaths?: readonly string[] } } = {}): Engine {
+function createGameAudio(bossIds: readonly BossId[], storage: SettingsStorage | null | undefined, integratedEs5: boolean): AudioSystem {
+  const bossTrackUrls = Object.fromEntries(bossIds.map(id => [
+    id, [1, 2, 3].map(phase => import.meta.env.BASE_URL + 'audio/boss/' + id + '-p' + phase + '.mp3') as [string, string, string],
+  ]))
+  return createAudioSystem({
+    storage,
+    bgm: createBgm(BGM_URL),
+    menuBgm: createBgm(`${import.meta.env.BASE_URL}audio/eclipse-overture.wav`),
+    bossTracks: bossTrackUrls,
+    ...(integratedEs5 ? {} : { battleTracks: {
+      exploration: import.meta.env.BASE_URL + 'audio/battle-exploration.wav',
+      combat: import.meta.env.BASE_URL + 'audio/battle-combat.wav',
+      intense: import.meta.env.BASE_URL + 'audio/battle-intense.wav',
+      elite: import.meta.env.BASE_URL + 'audio/battle-elite.wav',
+    } }),
+    warningTrack: import.meta.env.BASE_URL + 'audio/boss/arrival-warning.mp3',
+    victoryTrack: import.meta.env.BASE_URL + 'audio/eclipse-victory.wav',
+    defeatTrack: import.meta.env.BASE_URL + 'audio/eclipse-defeat.wav',
+  })
+}
+
+/** ES5 swaps independently isolated game engines without closing its one
+ * audio context or restarting the menu score on navigation. */
+export function createEs5HostAudio(): AudioSystem {
+  return createGameAudio(Object.keys(BOSS_DEFINITIONS) as BossId[],
+    isEs5Edition() ? es5EditionPreferences() : undefined, true)
+}
+
+export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolean; profileStore?: ProfileStore; contentPacks?: readonly ContentPack[]; eclipseScreening?: true; chapterScreening?: true; campaignChapter?: CampaignRouteId; apex?: ApexHostInput; buildLab?: true; heroTrials?: true; diagnosticDamageSources?: boolean; screeningDifficulty?: DifficultyId; screeningVariantShare?: number; endgameScreening?: true; difficultyScreening?: 'preview' | 'progression'; masteryScreening?: { difficulty: MasteryDifficultyId; bossId: BossId; oaths?: readonly string[] } } = {}): Engine {
   // The unlocked mode exists only in Vite dev, and uses disposable saves.
   // Even a build with VITE_ES2_UNLOCKED=1 cannot enable it in production.
   const edition = isEs5Edition()
@@ -519,24 +551,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       legacy.discoveredMonsters = mergeMonsterKills(mergeMonsterKills(legacy.discoveredMonsters, campaignArchive), bestiary.read())
     return legacy
   }
-  const bossTrackUrls = Object.fromEntries(bossIds.map(id => [
-    id, [1, 2, 3].map(phase => import.meta.env.BASE_URL + 'audio/boss/' + id + '-p' + phase + '.mp3') as [string, string, string],
-  ]))
-  const audio = opts.audio ?? createAudioSystem({
-    storage: chapterSandbox || campaign ? chapterPreviewSettings : buildLab ? null : edition ? es5EditionPreferences() : undefined,
-    bgm: createBgm(BGM_URL),
-    menuBgm: createBgm(`${import.meta.env.BASE_URL}audio/eclipse-overture.wav`),
-    bossTracks: bossTrackUrls,
-    ...(integratedEs5 ? {} : { battleTracks: {
-      exploration: import.meta.env.BASE_URL + 'audio/battle-exploration.wav',
-      combat: import.meta.env.BASE_URL + 'audio/battle-combat.wav',
-      intense: import.meta.env.BASE_URL + 'audio/battle-intense.wav',
-      elite: import.meta.env.BASE_URL + 'audio/battle-elite.wav',
-    } }),
-    warningTrack: import.meta.env.BASE_URL + 'audio/boss/arrival-warning.mp3',
-    victoryTrack: import.meta.env.BASE_URL + 'audio/eclipse-victory.wav',
-    defeatTrack: import.meta.env.BASE_URL + 'audio/eclipse-defeat.wav',
-  })
+  const audio = opts.audio ?? createGameAudio(bossIds,
+    chapterSandbox || campaign ? chapterPreviewSettings : buildLab ? null : edition ? es5EditionPreferences() : undefined,
+    integratedEs5)
+  const es5Ui = es5UiEnabled()
+  const uiFoley = (cue: Es5UiCue) => {
+    if (es5Ui) audio.playSfx('es5-ui', es5UiIndex(cue))
+  }
   // The original audio owner provides the context and buses. Never start a second BGM.
   // Older injected AudioSystem fakes retain their original behaviour unchanged.
   let adaptiveScoreActive = false
@@ -1141,15 +1162,14 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     hud()
   }
 
-  function selectHero(id: HeroId): void {
+  function selectHero(id: HeroId, feedback = true): void {
     if (apex || s.mode !== 'menu' || !canSelectHero(id)) return
     applyHeroChoice(id)
     ui.heroId = s.heroId
     ui.choice = s.choice
     ui.heroSpecial = null
     saveSelection('eclipseSelectedHero', id)
-    wakeAudio()
-    audio.playSfx('hero-select')
+    if (feedback) { wakeAudio(); audio.playSfx('hero-select') }
   }
 
   function start(trial: HeroTrialId | null = null): void {
@@ -1409,18 +1429,19 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (!offer || s.mode !== 'level' || !ui.specialChoice || !declineTreasure(s, offer.chestId)) return
     ui.specialChoice = null
     screen('play')
+    uiFoley('back')
     flushRewardChoices()
     hud()
   }
 
-  function togglePause(): void {
+  function togglePause(feedback = true): void {
     if(rush?.snapshot().intermission)return
     if (s.mode === 'play') {
-      audio.playSfx('pause')
+      if (feedback !== false) audio.playSfx('pause')
       screen('paused')
     } else if (s.mode === 'paused') {
       wakeAudio()
-      audio.playSfx('resume')
+      if (feedback !== false) audio.playSfx('resume')
       audio.resetBattleClock(0.05)
       screen('play')
     }
@@ -1430,6 +1451,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (ui.settingsOpen) return
     resumeAfterSettings = s.mode === 'play'
     if (resumeAfterSettings) togglePause()
+    else uiFoley('inspect')
     ui.settingsOpen = true
   }
 
@@ -1437,6 +1459,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     if (!ui.settingsOpen) return
     ui.settingsOpen = false
     if (resumeAfterSettings && s.mode === 'paused') togglePause()
+    else uiFoley('back')
     resumeAfterSettings = false
   }
 
@@ -1663,7 +1686,10 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     hud()
   }
 
-  function closeWorldEvent(): void { ui.worldEventChoice = null; flushRewardChoices() }
+  function closeWorldEvent(): void {
+    if (!ui.worldEventChoice) return
+    ui.worldEventChoice = null; uiFoley('back'); flushRewardChoices()
+  }
 
   function stageHeroRigAction(direction: number, mode: HeroRigReviewMode): boolean {
     const hero = s.hero
@@ -2416,31 +2442,9 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     const onPointerUp = (e: PointerEvent): void => {
       if ((e.pointerType === 'touch' || e.pointerType === 'pen') && !deferControlWake(e.target)) wakeAudio()
     }
-    // Click covers touch, mouse and keyboard activation, including teleported dialogs.
-    // Explicitly managed controls already play their semantic cue in the engine.
-    const onUiClick = (e: MouseEvent): void => {
-      if (!(e.target instanceof Element)) return
-      const control = e.target.closest<HTMLElement>('button, [role="option"]')
-      if (!control || (control instanceof HTMLButtonElement && control.disabled) ||
-          control.getAttribute('aria-disabled') === 'true') return
-      const cue = control.dataset.uiSfx
-      if (cue === 'silent') return
-      // A context can exist but still be suspended. A completed click is a
-      // second trusted recovery opportunity, including managed and keyboard UI.
-      wakeAudio()
-      if (cue === 'managed') return
-      if (cue === 'hall-inspect') audio.playSfx('select', 1)
-      else if (cue === 'es5-gate') audio.playSfx('scene', 5)
-      else audio.playSfx(cue === 'select' || cue === 'scene' || cue === 'pause' ? cue : 'ui')
-    }
-    const onPointerOver = (e: PointerEvent): void => {
-      if (e.pointerType !== 'mouse' || !(e.target instanceof Element)) return
-      const button = e.target.closest<HTMLButtonElement>('button:not(:disabled)')
-      if (!button || button.dataset.uiSfx === 'silent' ||
-          (e.relatedTarget instanceof Node && button.contains(e.relatedTarget))) return
-      if (button.closest('.hall-growth')) audio.playSfx('hover', 1)
-      else audio.playSfx('hover')
-    }
+    const stopUiFeedback = attachUiFeedback(doc, {
+      wake: wakeAudio, play: (...args) => audio.playSfx(...args), es5: es5Ui,
+    })
     win.addEventListener('keydown', onKeyDown)
     win.addEventListener('keydown', onMovementKeyDown, true)
     win.addEventListener('keyup', onKeyUp, true)
@@ -2450,8 +2454,6 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     doc.addEventListener('visibilitychange', onVisibility)
     doc.addEventListener('pointerdown', onPointerDown, true)
     doc.addEventListener('pointerup', onPointerUp, true)
-    doc.addEventListener('click', onUiClick, true)
-    doc.addEventListener('pointerover', onPointerOver)
     return () => {
       win.removeEventListener('keydown', onKeyDown)
       win.removeEventListener('keydown', onMovementKeyDown, true)
@@ -2462,12 +2464,16 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       doc.removeEventListener('visibilitychange', onVisibility)
       doc.removeEventListener('pointerdown', onPointerDown, true)
       doc.removeEventListener('pointerup', onPointerUp, true)
-      doc.removeEventListener('click', onUiClick, true)
-      doc.removeEventListener('pointerover', onPointerOver)
+      stopUiFeedback()
     }
   }
 
   function mount(canvas: HTMLCanvasElement, minimap: HTMLCanvasElement | null): () => void {
+    if (opts.hostOwnsAudio) {
+      ui.musicOn = audio.musicOn; ui.musicVolume = audio.musicVolume
+      ui.sfxOn = audio.sfxOn; ui.sfxVolume = audio.sfxVolume
+      ui.audioUnlocked = audio.unlocked
+    }
     if (edition) refreshMeta()
     void refreshCampaignArchive()
     const ctx = canvas.getContext('2d', { alpha: false })
@@ -2693,7 +2699,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       bossRigFramingModeQa = undefined
       delete window.__test
       es2Audio?.dispose()
-      audio.dispose()
+      if (!opts.hostOwnsAudio) audio.dispose()
     }
   }
 
@@ -2723,28 +2729,38 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
         const saved = metaStore?.get().state
         if (!saved || saved.version !== 4 || saved.cloudWallet || !validHall(progress, saved)) return false
         labHall = cloneHall(progress)
+        uiFoley('change')
         return true
       },
       upgrade(id: AbilityId) {
         if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
         const ok = applyUpgrade(s, id, hooks, contentRegistry)
-        if (ok) hud()
+        if (ok) {
+          if (!EVOLUTIONS.some(evolution => evolution.id === id) && contentRegistry.getAbility(id)?.kind !== 'evolution') uiFoley('change')
+          hud()
+        }
+        else uiFoley('deny')
         return ok
       },
       spawnTarget(type: Exclude<import('./types').MobType, 'boss'> | FactionKind | BossId) {
         if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
-        if (['slime', 'bat', 'goblin', 'golem', 'warlock'].includes(type))
-          return !!spawnMob(s, undefined, factions?.runtime.enemies.length ?? 0, { type: type as Exclude<import('./types').MobType, 'boss'>, elite: false }, 'opening')
         const distance = BALANCE.enemies.initialSpawnRadius
-        if (factions && Object.hasOwn(ENEMY_DEFINITIONS, type)) {
+        let ok = false
+        // Named BOSS spawns already own their entrance audio; do not layer a UI cue.
+        if (['slime', 'bat', 'goblin', 'golem', 'warlock'].includes(type)) {
+          ok = !!spawnMob(s, undefined, factions?.runtime.enemies.length ?? 0,
+            { type: type as Exclude<import('./types').MobType, 'boss'>, elite: false }, 'opening')
+        } else if (factions && Object.hasOwn(ENEMY_DEFINITIONS, type)) {
           const point = clearSpawnPoint(s, random() * Math.PI * 2, distance)
-          return !!point && !!factions.spawn(s, type as FactionKind, point.x, point.y)
-        }
-        if (bosses && Object.hasOwn(BOSS_DEFINITIONS, type)) {
+          ok = !!point && !!factions.spawn(s, type as FactionKind, point.x, point.y)
+        } else if (bosses && Object.hasOwn(BOSS_DEFINITIONS, type)) {
           const point = clearSpawnPoint(s, random() * Math.PI * 2, distance, distance, 48)
-          return !!point && !!bosses.spawn(s, type as BossId, point, hooks)
+          const spawned = !!point && !!bosses.spawn(s, type as BossId, point, hooks)
+          if (!spawned) uiFoley('deny')
+          return spawned
         }
-        return false
+        uiFoley(ok ? 'confirm' : 'deny')
+        return ok
       },
       reset() {
         if (s.mode !== 'play' || !s.hero || ui.settingsOpen) return false
@@ -2831,14 +2847,13 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
       wakeAudio()
       audio.playSfx(`difficulty-${difficulty}`)
     } } : {}),
-    selectRunMode(mode: RunModeId) {
+    selectRunMode(mode: RunModeId, feedback = true) {
       if (apex || buildLab || mastery || campaign || chapterSandbox || s.mode !== 'menu' || !isRunModeId(mode)) return
       saveSelection('eclipseSelectedRunMode', mode)
       s.runMode = mode
       if (ui.runMode === mode) return
       ui.runMode = mode
-      wakeAudio()
-      audio.playSfx('select')
+      if (feedback) { wakeAudio(); audio.playSfx('select') }
     },
     buyPermanentUpgrade(id: PermanentUpgrade) {
       if (apex || buildLab || campaign || s.mode !== 'menu' || !walletReady()) return
@@ -2973,6 +2988,7 @@ export function createEngine(opts: { audio?: AudioSystem; profileStore?: Profile
     },
     toggleSfx() {
       ui.sfxOn = audio.toggleSfx()
+      if (ui.sfxOn) uiFoley('change')
       ui.audioUnlocked = audio.unlocked
       ui.sfxVolume = audio.sfxVolume
     },

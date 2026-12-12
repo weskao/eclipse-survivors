@@ -393,7 +393,7 @@ onBeforeUnmount(() => {
   <PauseOverlay :active="ui.mode === 'paused' && !ui.mythicRush?.intermission && !homeConfirmOpen && !ui.settingsOpen" @resume="engine.togglePause" @leave="requestHome" @settings="engine.openSettings">
     <component v-if="BuildLabControls && engine.buildLab && ui.mode === 'paused' && !ui.settingsOpen && !homeConfirmOpen" :is="BuildLabControls" :engine="engine" />
   </PauseOverlay>
-  <Es2Dialog :active="homeConfirmOpen" :title="t('返回主選單？')"
+  <Es2Dialog :active="homeConfirmOpen" :managed-dismiss="resumeAfterHomeCancel" :title="t('返回主選單？')"
     :subtitle="t('戰鬥已暫停。返回主選單將結束本次遠征，未結算的戰鬥進度不會保留。確定要離開嗎？')"
     @cancel="cancelHome">
     <p data-es2-home-confirm class="es2-warning">{{ t('離開後將無法繼續本次遠征。') }}</p>

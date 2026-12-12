@@ -46,22 +46,22 @@ function launch() {
 </script>
 
 <template>
-  <main class="es5-mastery-select" data-es5-mastery-selector>
+  <main class="es5-mastery-select" data-es5-mastery-selector data-es5-ui-config>
     <section>
-      <button type="button" class="es2-secondary" data-es5-mastery-return @click="emit('exit')">{{ en ? 'Back to ES5 modes' : '返回 ES5 模式選單' }}</button>
+      <button type="button" class="es2-secondary" data-es5-mastery-return data-ui-sfx="managed" @click="emit('exit')">{{ en ? 'Back to ES5 modes' : '返回 ES5 模式選單' }}</button>
       <h1 ref="heading" tabindex="-1">{{ en ? 'Mastery Bosses' : '首領精通' }}</h1>
       <p>{{ en ? 'Standard expedition. No permanent rewards. Changing tier or boss clears selected oaths.' : '固定標準遠征，不發放永久獎勵。切換難度或首領會清除已選誓約。' }}</p>
       <fieldset><legend>{{ en ? 'Tier' : '難度' }}</legend>
-        <button v-for="tier in tiers" :key="tier" type="button" :data-es5-mastery-tier="tier" :aria-pressed="difficulty === tier" @click="chooseDifficulty(tier)">{{ tier.toUpperCase() }}</button>
+        <button v-for="tier in tiers" :key="tier" type="button" data-ui-sfx="tab" :data-es5-mastery-tier="tier" :aria-pressed="difficulty === tier" @click="chooseDifficulty(tier)">{{ tier.toUpperCase() }}</button>
       </fieldset>
       <fieldset><legend>{{ en ? 'Boss' : '首領' }}</legend>
-        <button v-for="item in bosses" :key="item.id" type="button" :data-es5-mastery-boss="item.id" :disabled="!resolveMasteryScreening(difficulty,item.id)" :aria-pressed="boss === item.id" @click="chooseBoss(item.id)">{{ t(item.title) }}</button>
+        <button v-for="item in bosses" :key="item.id" type="button" data-ui-sfx="tab" :data-es5-mastery-boss="item.id" :disabled="!resolveMasteryScreening(difficulty,item.id)" :aria-pressed="boss === item.id" @click="chooseBoss(item.id)">{{ t(item.title) }}</button>
       </fieldset>
       <fieldset><legend>{{ en ? 'Oaths' : '誓約' }}</legend>
-        <button v-for="[id,zh,label] in options" :key="id" type="button" :data-es5-mastery-oath="id" :disabled="!allowed(id)" :aria-pressed="oaths.includes(id)" @click="toggle(id)">{{ en ? label : zh }}</button>
+        <button v-for="[id,zh,label] in options" :key="id" type="button" data-ui-sfx="change" :data-es5-mastery-oath="id" :disabled="!allowed(id)" :aria-pressed="oaths.includes(id)" @click="toggle(id)">{{ en ? label : zh }}</button>
       </fieldset>
       <p role="status">{{ en ? 'Oath point cap:' : '誓約點數上限：' }} {{ BALANCE.difficulties.oathPointCap }}. {{ en ? 'Unavailable choices have unmet requirements or exceed the cap.' : '無法選取表示未符合條件，或超出點數上限。' }}</p>
-      <button type="button" class="es2-primary" data-es5-mastery-launch :disabled="!resolved" @click="launch">{{ en ? 'Continue to expedition' : '前往遠征' }}</button>
+      <button type="button" class="es2-primary" data-es5-mastery-launch data-ui-sfx="managed" :disabled="!resolved" @click="launch">{{ en ? 'Continue to expedition' : '前往遠征' }}</button>
     </section>
   </main>
 </template>

@@ -19,7 +19,7 @@ export const SFX_COOLDOWN: Record<SfxCue, number> = {
   'archon-release': .35,
   'difficulty-d0': .18, 'difficulty-d1': .18, 'difficulty-d2': .18,
   'es5-variant-warning': .35, 'es5-variant-release': .25, 'es5-variant-death': .3,
-  ui: 0.07, hover: 0.15, select: 0.09, 'hero-select': .26, start: 0.4, pause: 0.2, resume: 0.2, upgrade: 0.1, 'reward-choice': 0.1, level: 0.26,
+  'es5-ui': .078, ui: 0.07, hover: 0.15, select: 0.09, 'hero-select': .26, start: 0.4, pause: 0.2, resume: 0.2, upgrade: 0.1, 'reward-choice': 0.1, level: 0.26,
   dash: 0.28, knight: 0.12, ranger: 0.1, wizard: 0.15, chain: 0.23, kill: 0.14, killStreak: 0.65, massKill: 0.65, boss: 0.8, bossStagger: 0.8, bossDefeat: 0.8, 'boss-phase-2': .8, 'boss-phase-3': .8,
   treasureReveal: .35, treasureClaim: .35, legendaryReveal: .6, legendaryClaim: .3,
   hitNormal: 0.12, hitHeavy: 0.18, hitCritical: 0.22, hitElemental: .22, hitEvolved: .32, hitHero: .35, eliteKill: 0.45,
@@ -37,6 +37,7 @@ const REWARD_CHOICE_TONES: readonly SfxTone[] = UPGRADE_TONES.map(
 )
 
 export const SFX_CUES: Record<SfxCue, readonly SfxTone[]> = {
+  'es5-ui': [], // Cached original Foley; absent samples use the semantic fallback below.
   'chapter-corruption-warning': [[41,0,0.26,0.04,"triangle"],[65,0.08,0.24,0.03,"sine"],[77,0.2,0.33,0.02,"triangle"]],
   'chapter-corruption-release': [[28,0,0.32,0.065,"sawtooth"],[49,0.035,0.22,0.04,"triangle"],[72,0.1,0.3,0.025,"sine"]],
   'chapter-invasion': [[36,0,0.26,0.04,"triangle"],[48,0.08,0.24,0.03,"sine"],[67,0.2,0.33,0.02,"triangle"]],

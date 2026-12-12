@@ -54,9 +54,9 @@ const numberFormat = computed(() => new Intl.NumberFormat(getLocale(), { maximum
 function act(action: (lab: Lab) => boolean): void {
   const lab = props.engine.buildLab
   if (!lab || props.engine.ui.mode !== 'paused' || props.engine.ui.settingsOpen) return
-  props.engine.togglePause()
+  props.engine.togglePause(false)
   if (!action(lab)) {
-    props.engine.togglePause()
+    props.engine.togglePause(false)
     rejected.value = true
   }
 }
@@ -68,7 +68,7 @@ function finish(): void { act(lab => { lab.finish(); return true }) }
     <h3>{{ t('訓練場（無獎勵）') }}</h3>
     <p>{{ t('選擇操作後將繼續戰鬥，不會獲得獎勵。') }}</p>
     <details class="lab-metrics" data-lab-metrics>
-      <summary>{{ t('戰鬥測量') }}</summary>
+      <summary data-ui-sfx="inspect">{{ t('戰鬥測量') }}</summary>
       <dl class="lab-metric-grid">
         <div v-for="metric in metrics" :key="metric.id">
           <dt>{{ t(metric.label) }}</dt>
@@ -77,8 +77,8 @@ function finish(): void { act(lab => { lab.finish(); return true }) }
       </dl>
     </details>
     <div class="lab-grid" role="group" :aria-label="t('訓練控制')">
-      <button type="button" class="es2-secondary" :aria-pressed="group === 'targets'" @click="group = 'targets'">{{ t('測試魔物') }}</button>
-      <button type="button" class="es2-secondary" :aria-pressed="group === 'skills'" @click="group = 'skills'">{{ t('可用技能') }}</button>
+      <button type="button" class="es2-secondary" data-ui-sfx="tab" :aria-pressed="group === 'targets'" @click="group = 'targets'">{{ t('測試魔物') }}</button>
+      <button type="button" class="es2-secondary" data-ui-sfx="tab" :aria-pressed="group === 'skills'" @click="group = 'skills'">{{ t('可用技能') }}</button>
     </div>
     <div v-if="group === 'targets'" class="lab-grid" role="group" :aria-label="t('測試魔物')">
       <button v-for="target in targets" :key="target.id" type="button" class="es2-secondary" data-ui-sfx="managed" :data-lab-target="target.id" @click="act(lab => lab.spawnTarget(target.id))">{{ t(target.label) }}</button>

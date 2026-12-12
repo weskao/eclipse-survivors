@@ -251,7 +251,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
       </div>
       <div class="es2-hud__top-right">
         <div class="es2-hud__counter-row">
-          <button v-if="active && canReturnHome" ref="infoButton" type="button" class="es2-hud__info-toggle"
+          <button v-if="active && canReturnHome" ref="infoButton" type="button" class="es2-hud__info-toggle" :data-ui-sfx="infoOpen ? 'back' : 'inspect'"
             data-es2-info-toggle aria-controls="es2-combat-info-panel" :aria-expanded="infoOpen"
             :aria-label="t('戰鬥資訊')" @click="infoOpen ? closeInfo() : infoOpen = true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"

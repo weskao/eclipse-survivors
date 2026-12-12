@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { es5UiEnabled } from '../../../game/audio/es5-interface'
 import { getLocale, t } from '../../../i18n'
 import { useTallyValue } from '../../shared/number-tally'
 import { computed, nextTick, ref } from 'vue'
@@ -52,7 +53,10 @@ function moveCategory(event: KeyboardEvent, id: Category) {
     : event.key === 'ArrowLeft' ? (index + categories.length - 1) % categories.length : -1
   if (next < 0) return
   event.preventDefault()
-  category.value = categories[next]!.id
+  const idNext = categories[next]!.id
+  const target = tabs.value?.querySelector<HTMLButtonElement>(`[data-hall-tab="${idNext}"]`)
+  if (es5UiEnabled() && !event.repeat && target) target.click()
+  else category.value = idNext
   void nextTick(() => tabs.value?.querySelector<HTMLElement>('[data-hall-tab="' + category.value + '"]')?.focus({ preventScroll: true }))
 }
 const research = computed(() => researchHallNodes(props.state))

@@ -1,17 +1,42 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, shallowRef, useTemplateRef } from 'vue'
 import App from '../../App.vue'
 import Es2Dialog from '../es2/menu/Es2Dialog.vue'
 import Es2ModeSigil from '../es2/modes/Es2ModeSigil.vue'
 import ApexPlaytest from './ApexPlaytest.vue'
 import Es5MasteryPlaytest from './Es5MasteryPlaytest.vue'
 import { CAMPAIGN_ROUTES, type CampaignRouteId } from '../../game/content/chapters/campaign-routes'
-import type { Engine } from '../../game/engine'
+import { createEs5HostAudio, type Engine } from '../../game/engine'
+import { attachUiFeedback, es5UiIndex, type Es5UiCue } from '../../game/audio/es5-interface'
 import type { RunModeId } from '../../meta/types'
 import { currentLocale, t } from '../../i18n'
 import { INTEGRATED_PLAYTESTS, openIntegratedCampaign, readIntegratedCampaign, openIntegratedMastery, openIntegratedPlaytest, type IntegratedMasterySelection, type IntegratedPlaytestId } from './integrated-playtest'
 
-const lobby = openIntegratedPlaytest('expedition')
+const audio = createEs5HostAudio()
+const lobby = openIntegratedPlaytest('expedition', audio)
+const feedback = (cue: Es5UiCue) => audio.playSfx('es5-ui', es5UiIndex(cue))
+let removeDetachedAudio = () => {}
+onMounted(() => {
+  const open = () => document.querySelector('[data-es5-ui-config]') !== null
+  const visibility = () => { if (open()) document.hidden ? audio.interrupt() : audio.recover?.(true) }
+  const hide = () => { if (open()) audio.interrupt() }
+  const show = () => { if (open() && !document.hidden) audio.recover?.(true) }
+  const detach = attachUiFeedback(document, {
+    es5: true, wake: () => audio.wake(), play: (...args) => audio.playSfx(...args),
+    scope: control => !!control.closest('[data-es5-ui-config]') ||
+      (open() && !!control.closest('[data-es5-apex-audio-list]')),
+  })
+  document.addEventListener('visibilitychange', visibility)
+  window.addEventListener('pagehide', hide)
+  window.addEventListener('pageshow', show)
+  removeDetachedAudio = () => {
+    detach()
+    document.removeEventListener('visibilitychange', visibility)
+    window.removeEventListener('pagehide', hide)
+    window.removeEventListener('pageshow', show)
+  }
+})
+onUnmounted(() => { removeDetachedAudio(); audio.dispose() })
 const engine = shallowRef<Engine | null>(null)
 type LobbyMode = Exclude<IntegratedPlaytestId, 'expedition'>
 type Copy = readonly [zh: string, en: string]
@@ -61,7 +86,8 @@ function togglePicker(open: boolean) {
   error.value = false
 }
 async function enter(next: Engine) {
-  if (lobby && lobby.ui.heroId !== next.ui.heroId) next.selectHero(lobby.ui.heroId)
+  if (lobby && lobby.ui.heroId !== next.ui.heroId) next.selectHero(lobby.ui.heroId, false)
+  feedback('confirm')
   engine.value = next
   togglePicker(false)
   await nextTick()
@@ -71,39 +97,41 @@ async function launchCampaign(id: CampaignRouteId) {
   if (engine.value || apexActive.value || masteryActive.value || campaignOpening.value || !campaignUnlocked.value?.includes(id)) return
   campaignOpening.value = true
   try {
-    const next = await openIntegratedCampaign(id)
-    if (!next) { error.value = true; return }
+    const next = await openIntegratedCampaign(id, audio)
+    if (!next) { error.value = true; feedback('deny'); return }
     await enter(next)
-  } catch { error.value = true }
+  } catch { error.value = true; feedback('deny') }
   finally { campaignOpening.value = false }
 }
 const showReturn = computed(() => engine.value?.ui.mode === 'menu' || engine.value?.ui.mode === 'result')
 async function open(id: IntegratedPlaytestId) {
   if (engine.value || apexActive.value || masteryActive.value || campaignOpening.value) return
-  if (id === 'apex') { apexActive.value = true; togglePicker(false); return }
-  if (id === 'mastery-d3') { masteryActive.value = true; togglePicker(false); return }
+  if (id === 'apex') { apexActive.value = true; togglePicker(false); feedback('inspect'); return }
+  if (id === 'mastery-d3') { masteryActive.value = true; togglePicker(false); feedback('inspect'); return }
   try {
-    const next = openIntegratedPlaytest(id)
-    if (!next) { error.value = true; return }
+    const next = openIntegratedPlaytest(id, audio)
+    if (!next) { error.value = true; feedback('deny'); return }
     await enter(next)
   } catch {
-    error.value = true
+    error.value = true; feedback('deny')
   }
 }
 async function launchMastery(selection: IntegratedMasterySelection) {
   if (!masteryActive.value || engine.value) return
   try {
-    const next = openIntegratedMastery(selection)
+    const next = openIntegratedMastery(selection, audio)
     if (!next) throw new Error('Mastery expedition unavailable')
     masteryActive.value = false
     await enter(next)
   } catch {
-    await returnToMenu(true)
-    error.value = true
+    await returnToMenu(true, false)
+    error.value = true; feedback('deny')
   }
 }
-async function returnToMenu(reopen = false) {
+async function returnToMenu(reopen = false, audible = true) {
   if (!showReturn.value && !apexActive.value && !masteryActive.value) return
+  if (engine.value?.ui.mode === 'result') audio.onScreen('menu')
+  if (audible) feedback('back')
   masteryActive.value = false
   apexActive.value = false
   engine.value = null
@@ -116,7 +144,7 @@ async function returnToMenu(reopen = false) {
 </script>
 
 <template>
-  <ApexPlaytest v-if="apexActive" embedded @exit="returnToMenu(true)" />
+  <ApexPlaytest v-if="apexActive" embedded :audio="audio" @exit="returnToMenu(true)" />
   <Es5MasteryPlaytest v-else-if="masteryActive" @start="launchMastery" @exit="returnToMenu(true)" />
   <App v-else :key="engine ? 'expedition' : 'lobby'" :engine="engine ?? lobby ?? undefined">
     <template v-if="lobby && !engine" #hero-action>
@@ -142,7 +170,7 @@ async function returnToMenu(reopen = false) {
               <button v-for="route in CAMPAIGN_ROUTES" :key="route.id" type="button" class="es2-secondary es5-mode-card es5-campaign-card"
                 :data-es2-mode-theme="chapterSigils[route.id]" :data-es5-campaign-chapter="route.id"
                 :disabled="campaignOpening || !campaignUnlocked?.includes(route.id)"
-                data-es2-audio-on-click data-ui-sfx="select" @click="launchCampaign(route.id)">
+                data-es2-audio-on-click data-ui-sfx="managed" @click="launchCampaign(route.id)">
                 <Es2ModeSigil :mode="chapterSigils[route.id]" />
                 <span class="es5-card-copy">
                   <strong>{{ t('第 {number} 章 · {name}', { number: route.number, name: en ? route.english : route.label }) }}</strong>
@@ -162,7 +190,7 @@ async function returnToMenu(reopen = false) {
             <div class="es5-integrated-modes">
               <button v-for="option in group.cards" :key="option.id" type="button"
                 class="es2-secondary es5-mode-card" :disabled="campaignOpening" :data-es2-mode-theme="option.sigil"
-                :data-es5-integrated-mode="option.id" data-es2-audio-on-click data-ui-sfx="select" @click="open(option.id)">
+                :data-es5-integrated-mode="option.id" data-es2-audio-on-click data-ui-sfx="managed" @click="open(option.id)">
                 <Es2ModeSigil :mode="option.sigil" />
                 <span class="es5-card-copy">
                   <strong>{{ local(option.title) }}</strong>
@@ -178,7 +206,7 @@ async function returnToMenu(reopen = false) {
     </template>
     <template v-if="engine" #preview-return>
       <button ref="game-heading" class="es2-secondary es5-integrated-return" type="button"
-        data-es5-integrated-return data-es2-audio-on-click @click="returnToMenu()">{{ t('返回英雄選擇') }}</button>
+        data-es5-integrated-return data-es2-audio-on-click data-ui-sfx="managed" @click="returnToMenu()">{{ t('返回英雄選擇') }}</button>
     </template>
   </App>
 </template>

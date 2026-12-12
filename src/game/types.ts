@@ -24,7 +24,7 @@ export type SfxCue =
   | 'chapter-corruption-warning' | 'chapter-corruption-release' | 'chapter-invasion' | 'devourer-warning' | 'devourer-release'
   | 'chapter-inversion' | 'chapter-rift-warning' | 'chapter-rift-release' | 'chapter-altar' | 'chapter-seal' | 'archon-warning' | 'archon-release'
   | 'difficulty-d0' | 'difficulty-d1' | 'difficulty-d2'
-  | 'es5-variant-warning' | 'es5-variant-release' | 'es5-variant-death'
+  | 'es5-ui' | 'es5-variant-warning' | 'es5-variant-release' | 'es5-variant-death'
   | 'ui' | 'hover' | 'select' | 'hero-select' | 'start' | 'pause' | 'resume' | 'upgrade' | 'reward-choice' | 'level' | 'dash'
   | 'knight' | 'ranger' | 'wizard' | 'chain' | 'kill' | 'killStreak' | 'massKill' | 'boss' | 'bossStagger' | 'bossDefeat' | 'boss-phase-2' | 'boss-phase-3' | 'hurt' | 'hurt-heavy' | 'hurt-critical' | 'hurt-extreme' | 'low-health' | 'pickup' | 'pickupBurst' | 'evolution'
   | import('./audio/hero-basic-sample').HeroBasicCue

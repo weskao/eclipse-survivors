@@ -1,3 +1,4 @@
+import { ES5_UI_CUES, es5UiEnabled, renderEs5UiFoley, type Es5UiCue } from './es5-interface'
 import { HERO_BASIC_CUES } from './hero-basic-sample'
 import { random } from '../math'
 import type { GameMode, SfxCue } from '../types'
@@ -176,6 +177,33 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         gateBuffer = buffer
       } catch { /* retain immediate fallback */ }
     }, 0)
+  }
+  const ES5_UI_FALLBACK: Record<Es5UiCue, SfxCue> = {
+    tap: 'ui', tab: 'select', inspect: 'select', back: 'ui',
+    change: 'ui', confirm: 'select', deny: 'deny', glint: 'hover',
+  }
+  const interfaceBuffers = new Map<Es5UiCue, BufferLike>()
+  let interfaceTimer: ReturnType<typeof setTimeout> | undefined
+  function resetInterfaceBank(): void {
+    if (interfaceTimer !== undefined) clearTimeout(interfaceTimer)
+    interfaceTimer = undefined
+    interfaceBuffers.clear()
+  }
+  function warmInterfaceBank(ctx: AudioContextLike): void {
+    let index = 0
+    const prepare = () => {
+      interfaceTimer = undefined
+      if (ac !== ctx) return
+      const cue = ES5_UI_CUES[index++]!
+      try {
+        const pcm = renderEs5UiFoley(cue, ctx.sampleRate)
+        const buffer = ctx.createBuffer(1, pcm.length, ctx.sampleRate)
+        buffer.getChannelData(0).set(pcm)
+        interfaceBuffers.set(cue, buffer)
+      } catch { /* Immediate fallback; never schedule a replay. */ }
+      if (index < ES5_UI_CUES.length) interfaceTimer = setTimeout(prepare, 6)
+    }
+    interfaceTimer = setTimeout(prepare, 0)
   }
   const variantBuffers = new Map<string, BufferLike>()
   let variantBankRequested = false
@@ -420,6 +448,8 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         musicBus.gain.value = musicLevel()
         musicBus.connect(ac.destination)
         preloadHeroVoices(ac)
+        resetInterfaceBank()
+        if (es5UiEnabled()) warmInterfaceBank(ac)
         resetGateBuffer()
         if (import.meta.env.VITE_ES5_EDITION === '1' || (import.meta.env.DEV && import.meta.env.VITE_ES5_INTEGRATED === '1')) warmGateBuffer()
         resetVariantBank()
@@ -622,17 +652,19 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
         }
         // resume() is asynchronous in real Chromium/WebKit. Never drop the
         // first intentional UI action or the terminal fanfare during this gap.
-        if (resumePending?.fromGesture && !interrupted && (mode === 'menu' || mode === 'result' || ESSENTIAL_SFX.has(cue)) &&
+        if (resumePending?.fromGesture && !interrupted && (mode === 'menu' || mode === 'result' || cue === 'es5-ui' || ESSENTIAL_SFX.has(cue)) &&
             (pendingSfx.has(cue) || pendingSfx.size < MAX_SFX_PER_100MS)) pendingSfx.set(cue, milestone)
         return
       }
+      const interfaceCue = cue === 'es5-ui' ? ES5_UI_CUES[milestone ?? -1] : undefined
+      if (cue === 'es5-ui' && (!interfaceCue || !es5UiEnabled())) return
       const variantStage = cue === 'es5-variant-warning' ? 'warning'
         : cue === 'es5-variant-release' ? 'release' : cue === 'es5-variant-death' ? 'death' : undefined
       const variantIndex = milestone ?? -1
       if (variantStage && !isEs5VariantFoleyIndex(variantIndex)) return
       const now = ctx.currentTime
-      const cooldownKey = cue === 'bossDefeat' && milestone !== undefined ? `${cue}:${milestone}` : cue
-      if (now - (sfxLast.get(cooldownKey) ?? -100) < SFX_COOLDOWN[cue]) return
+      const cooldownKey = interfaceCue ? 'es5-ui:' + (interfaceCue === 'glint' ? 'hover' : 'activation') : cue === 'bossDefeat' && milestone !== undefined ? `${cue}:${milestone}` : cue
+      if (now - (sfxLast.get(cooldownKey) ?? -100) < (interfaceCue === 'glint' ? .15 : SFX_COOLDOWN[cue])) return
       while (recentSfx.length && now - recentSfx[0]! >= 0.1) recentSfx.shift()
       if (recentSfx.length >= MAX_SFX_PER_100MS && !ESSENTIAL_SFX.has(cue)) return
       recentSfx.push(now)
@@ -752,6 +784,20 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           return
         } catch { /* fall back to the bounded original cue */ }
       }
+      if (master && interfaceCue) {
+        const buffer = interfaceBuffers.get(interfaceCue)
+        if (buffer) {
+          try {
+            const source = ctx.createBufferSource()
+            source.buffer = buffer
+            source.loop = false
+            source.connect(master)
+            releaseWhenEnded(source)
+            source.start(now)
+            return
+          } catch { /* Bounded one-shot fallback only. */ }
+        }
+      }
       const es5Gate = cue === 'scene' && milestone === ES5_GATE_SCENE
       if (master && (es5Gate || variantStage)) {
         if (es5Gate) warmGateBuffer()
@@ -768,7 +814,8 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
           } catch { /* immediate original fallback; never wait or play both */ }
         }
       }
-      const tones = es5Gate ? ES5_GATE_FALLBACK
+      const tones = interfaceCue ? (interfaceCue === 'glint' ? [] : SFX_CUES[ES5_UI_FALLBACK[interfaceCue]])
+        : es5Gate ? ES5_GATE_FALLBACK
         : variantStage ? variantTones(variantStage, variantIndex)
         : milestone === undefined ? SFX_CUES[cue]
         : cue === 'killStreak' ? milestoneTones(milestone)
@@ -927,6 +974,7 @@ export function createAudioSystem(opts: AudioSystemOptions): AudioSystem {
       heroVoiceBuffers.clear()
       variantBankRequested = false
       resetGateBuffer()
+      resetInterfaceBank()
       resetVariantBank()
       foleyBuffers.clear(); phaseBuffers.clear(); deathBuffers.clear(); pendingDeathBuffers.clear(); hallBuffers.clear(); hallReward = null
       ac?.close().catch(() => {})

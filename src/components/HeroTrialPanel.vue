@@ -40,7 +40,7 @@ const entries = computed(() => [{ label: '通關星', earned: stars.value.clear 
       <span><small>{{ t('目前英雄') }}</small><b>{{ t(heroName) }}</b></span>
     </div>
     <div v-if="variant === 'menu'" class="trial-tiers" role="group" :aria-label="t('試煉階級')">
-      <button v-for="option in tiers" :key="option.tier" type="button" class="es2-secondary" :data-trial-tier="option.tier" :aria-pressed="selectedTier === option.tier" :aria-label="t('試煉 {tier}：{earned}/3 顆星', { tier: option.label, earned: option.earned })" @click="selectedTier = option.tier">
+      <button v-for="option in tiers" :key="option.tier" type="button" class="es2-secondary" data-ui-sfx="tab" :data-trial-tier="option.tier" :aria-pressed="selectedTier === option.tier" :aria-label="t('試煉 {tier}：{earned}/3 顆星', { tier: option.label, earned: option.earned })" @click="selectedTier = option.tier">
         <span class="trial-tier-name">{{ option.label }}</span>
         <span class="trial-tier-stars" data-trial-tier-stars aria-hidden="true">★ {{ option.earned }}/3</span>
       </button>

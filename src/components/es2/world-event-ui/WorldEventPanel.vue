@@ -41,7 +41,7 @@ function shortcut(event: KeyboardEvent): void {
 </script>
 
 <template>
-  <Es2Dialog :active="event !== null" :title="t(title)"
+  <Es2Dialog managed-dismiss :active="event !== null" :title="t(title)"
     :subtitle="t('進行選擇前請先查看代價與風險。')"
     wide :dismissible="true" @cancel="emit('close')" @shortcut="shortcut">
     <div class="world-event-panel" :class="{ 'world-event-still': still }">

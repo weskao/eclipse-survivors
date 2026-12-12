@@ -138,6 +138,7 @@ const english = new Map<string, string>([
   ["訓練場（無獎勵）","Build Lab (no rewards)"],
   ["訓練場語言設定只在本次頁面生效。","Build Lab language changes apply only to this page."],
   ["語言、音訊和無障礙設定只在本次章節試玩生效。","Language, audio and accessibility changes apply only to this chapter preview."],
+  ["語言和無障礙設定僅用於本次章節；音訊設定與其他 ES5 模式共用。","Language and accessibility changes apply to this chapter only. Audio settings are shared across ES5 modes."],
   ["訓練控制","Training controls"],
   ["選擇操作後將繼續戰鬥，不會獲得獎勵。","Selecting an action resumes combat without rewards."],
   ["測試魔物","Enemy targets"],

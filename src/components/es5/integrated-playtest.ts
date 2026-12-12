@@ -1,3 +1,4 @@
+import type { AudioSystem } from '../../game/audio/types'
 import { createEngine, type Engine } from '../../game/engine'
 import { isEs5Edition } from '../../game/content/es5-edition'
 import { openLocalCampaign, type CampaignRouteId } from '../../game/content/chapters/campaign-routes'
@@ -5,9 +6,9 @@ import type { BossId } from '../../game/content/bosses/definitions'
 import type { MasteryDifficultyId } from '../../game/content/difficulty/run-config'
 
 export type IntegratedMasterySelection = { difficulty: MasteryDifficultyId; bossId: BossId; oaths: readonly string[] }
-export function openIntegratedMastery(selection: IntegratedMasterySelection): Engine | null {
+export function openIntegratedMastery(selection: IntegratedMasterySelection, audio?: AudioSystem): Engine | null {
   if (!isIntegratedPlaytestEnabled()) return null
-  return createEngine({ masteryScreening: selection })
+  return createEngine({ ...audioOptions(audio), masteryScreening: selection })
 }
 
 export const INTEGRATED_PLAYTESTS = [
@@ -31,22 +32,24 @@ export function isIntegratedPlaytestEnabled(): boolean {
     && import.meta.env.VITE_ES2_FIREBASE_EMULATOR !== '1')
 }
 
-export function openIntegratedPlaytest(id: IntegratedPlaytestId): Engine | null {
+const audioOptions = (audio?: AudioSystem) => audio ? { audio, hostOwnsAudio: true } : {}
+
+export function openIntegratedPlaytest(id: IntegratedPlaytestId, audio?: AudioSystem): Engine | null {
   if (!isIntegratedPlaytestEnabled()) return null
   // Apex requests need a selected rule/hall budget first, owned by its embedded panel.
-  if (id === 'expedition') return createEngine()
-  if (id === 'evolved-enemies') return createEngine({ screeningDifficulty: 'd2', screeningVariantShare: 1 })
-  if (id === 'difficulty') return createEngine({ difficultyScreening: 'progression' })
+  if (id === 'expedition') return createEngine(audioOptions(audio))
+  if (id === 'evolved-enemies') return createEngine({ ...audioOptions(audio), screeningDifficulty: 'd2', screeningVariantShare: 1 })
+  if (id === 'difficulty') return createEngine({ ...audioOptions(audio), difficultyScreening: 'progression' })
   if (id === 'mastery-d3') return createEngine({ masteryScreening: { difficulty: 'd3', bossId: 'frost-sovereign' } })
-  if (id === 'hero-trials') return createEngine({ heroTrials: true })
-  if (id === 'build-lab') return createEngine({ buildLab: true, diagnosticDamageSources: true })
+  if (id === 'hero-trials') return createEngine({ ...audioOptions(audio), heroTrials: true })
+  if (id === 'build-lab') return createEngine({ ...audioOptions(audio), buildLab: true, diagnosticDamageSources: true })
   if (id === 'endgame') {
-    const engine = createEngine({ endgameScreening: true })
-    engine.selectRunMode('endless-eclipse')
+    const engine = createEngine({ ...audioOptions(audio), endgameScreening: true })
+    engine.selectRunMode('endless-eclipse', false)
     return engine
   }
-  if (id === 'chapter-iii') return createEngine({ chapterScreening: true })
-  if (id === 'chapter-iv') return createEngine({ eclipseScreening: true })
+  if (id === 'chapter-iii') return createEngine({ ...audioOptions(audio), chapterScreening: true })
+  if (id === 'chapter-iv') return createEngine({ ...audioOptions(audio), eclipseScreening: true })
   return null
 }
 
@@ -57,7 +60,7 @@ export async function readIntegratedCampaign() {
   return result.ok ? result.value : null
 }
 
-export async function openIntegratedCampaign(id: CampaignRouteId): Promise<Engine | null> {
+export async function openIntegratedCampaign(id: CampaignRouteId, audio?: AudioSystem): Promise<Engine | null> {
   if (!(await readIntegratedCampaign())?.includes(id)) return null
-  return createEngine({ campaignChapter: id })
+  return createEngine({ ...audioOptions(audio), campaignChapter: id })
 }

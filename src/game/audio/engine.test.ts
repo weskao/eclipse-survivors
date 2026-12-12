@@ -3,6 +3,7 @@ import type { BgmElement, SettingsStorage } from './types'
 import { createAudioSystem } from './engine'
 import { FakeAudioContext } from './fakeAudio'
 import { HERO_SELECT_SECONDS } from './hero-select-sample'
+import { es5UiIndex } from './es5-interface'
 
 class FakeBgm implements BgmElement {
   paused = true
@@ -1581,4 +1582,38 @@ it('plays only the sampled dash, honors its cooldown and does not layer legacy n
   ctx.currentTime=10.07
   audio.playSfx('dash')
   expect(ctx.sources).toHaveLength(1)
+})
+
+it('warms ES5 UI Foley once, plays on the SFX bus, and keeps unaffected music and mute semantics', async () => {
+  vi.stubEnv('VITE_ES5_EDITION', '1')
+  vi.useFakeTimers()
+  const menu = new FakeBgm()
+  const audio = createAudioSystem({ bgm, menuBgm: menu, storage: null, createContext: () => ctx })
+  try {
+    expect(ctx.sources).toHaveLength(0)
+    audio.wake()
+    const before = [menu.playCalls, menu.pauseCalls]
+    // First use before prewarm plays only the bounded fallback, never later replay.
+    audio.playSfx('es5-ui', es5UiIndex('tap'))
+    expect(ctx.oscillators).toHaveLength(1)
+    expect(ctx.sources).toHaveLength(0)
+    await vi.advanceTimersByTimeAsync(100)
+    expect(ctx.sources).toHaveLength(0)
+    ctx.currentTime = 10
+    audio.playSfx('es5-ui', es5UiIndex('confirm'))
+    audio.playSfx('es5-ui', es5UiIndex('tab'))
+    expect(ctx.sources).toHaveLength(1)
+    expect(ctx.sources[0]!.buffer?.duration).toBeCloseTo(.4, 4)
+    expect(ctx.sources[0]!.targets).toEqual([ctx.gains[0]])
+    expect(ctx.sources[0]!.loop).toBe(false)
+    expect(ctx.oscillators).toHaveLength(1)
+    ctx.currentTime = 12
+    audio.toggleSfx()
+    audio.playSfx('es5-ui', es5UiIndex('change'))
+    expect(ctx.sources).toHaveLength(1)
+    audio.toggleSfx(); audio.setSfxVolume(0)
+    audio.playSfx('es5-ui', es5UiIndex('change'))
+    expect(ctx.sources).toHaveLength(1)
+    expect([menu.playCalls, menu.pauseCalls]).toEqual(before)
+  } finally { audio.dispose(); vi.useRealTimers(); vi.unstubAllEnvs() }
 })

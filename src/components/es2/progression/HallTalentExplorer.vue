@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { es5UiEnabled } from '../../../game/audio/es5-interface'
 import { computed, ref, nextTick, watch, onBeforeUnmount } from 'vue'
 import { currentLocale, t } from '../../../i18n'
 import { hallPrerequisiteRoute, HALL_GROUPS, hallTalentGroup, hallTalent, hallTalentCost, hallTalentEligible } from '../../../game/content/meta/hall-talents'
@@ -153,7 +154,9 @@ function move(event:KeyboardEvent, ids:readonly string[], id:string, select:(id:
   const next=event.key==='Home'?0:event.key==='End'?ids.length-1:event.key==='ArrowRight'||event.key==='ArrowDown'?(index+1)%ids.length:event.key==='ArrowLeft'||event.key==='ArrowUp'?(index+ids.length-1)%ids.length:-1
   if(next<0||!ids[next])return
   event.preventDefault()
-  select(ids[next]!)
+  const target = root?.querySelector<HTMLButtonElement>('['+attr+'="'+ids[next]+'"]')
+  if(es5UiEnabled() && !event.repeat && target) target.click()
+  else select(ids[next]!)
   void nextTick(()=>root?.querySelector<HTMLElement>('['+attr+'="'+ids[next]+'"]')?.focus({preventScroll:true}))
 }
 function changeTree(id:string){if(trees.some(x=>x===id))selectTree(id as Tree)}

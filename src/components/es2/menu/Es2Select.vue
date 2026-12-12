@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { es5UiEnabled } from '../../../game/audio/es5-interface'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 interface Option { value: string; label: string; lang?: string }
@@ -9,6 +10,7 @@ const props = withDefaults(defineProps<{
   options: readonly Option[]
   disabled?: boolean
   testId?: string
+  es5ApexAudio?: boolean
 }>(), { disabled: false })
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
@@ -75,13 +77,18 @@ function onKeydown(event: KeyboardEvent): void {
     if (!opened.value) return
     event.preventDefault()
     event.stopPropagation()
+    if (es5UiEnabled()) trigger.value?.dispatchEvent(new Event('es5-ui-dismiss', { bubbles: true }))
     close(true)
     return
   }
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
     event.preventDefault()
     event.stopPropagation()
-    if (!opened.value) { open(); return }
+    if (!opened.value) {
+      if (es5UiEnabled()) trigger.value?.click()
+      else open()
+      return
+    }
     move(event.key === 'Home' ? 0 : event.key === 'End' ? props.options.length - 1
       : activeIndex.value + (event.key === 'ArrowDown' ? 1 : -1))
     return
@@ -89,7 +96,13 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Enter' || event.key === ' ') {
     event.preventDefault()
     event.stopPropagation()
-    if (!opened.value) open()
+    if (event.repeat) return
+    // Built-in native clicks are prevented for the combobox. Route one
+    // keyboard activation through the same delegated path as a pointer.
+    if (es5UiEnabled()) {
+      if (!opened.value) trigger.value?.click()
+      else (list.value?.children.item(activeIndex.value) as HTMLElement | null)?.click()
+    } else if (!opened.value) open()
     else if (props.options[activeIndex.value]) selectOption(props.options[activeIndex.value]!.value)
   }
 }
@@ -122,7 +135,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="es2-select">
     <button :id="id" ref="trigger" type="button" class="es2-select-trigger" role="combobox"
-      aria-haspopup="listbox" :aria-controls="listId" :aria-expanded="opened"
+      aria-haspopup="listbox" data-es5-audio-dismiss :data-ui-sfx="opened ? 'back' : 'inspect'" :aria-controls="listId" :aria-expanded="opened"
       :aria-activedescendant="opened ? `${id}-option-${activeIndex}` : undefined"
       :aria-label="`${label}: ${selected?.label ?? ''}`" :disabled="disabled" :data-testid="testId"
       @click="opened ? close() : open()" @keydown="onKeydown">
@@ -131,7 +144,7 @@ onBeforeUnmount(() => {
         stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
     </button>
     <Teleport to="body">
-      <ul v-if="opened" :id="listId" ref="list" class="es2-select-listbox" role="listbox"
+      <ul v-if="opened" :id="listId" ref="list" :data-es5-apex-audio-list="es5ApexAudio ? '' : undefined" class="es2-select-listbox" role="listbox"
         :aria-label="label" :style="popupStyle" @mousedown.prevent>
         <li v-for="(option, index) in options" :id="`${id}-option-${index}`" :key="option.value"
           role="option" data-ui-sfx="select" :data-es2-value="option.value" :lang="option.lang"

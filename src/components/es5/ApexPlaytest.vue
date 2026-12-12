@@ -3,6 +3,8 @@ import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 import App from '../../App.vue'
 import Es2Select from '../es2/menu/Es2Select.vue'
 import { createEngine, type Engine } from '../../game/engine'
+import type { AudioSystem } from '../../game/audio/types'
+import { es5UiIndex } from '../../game/audio/es5-interface'
 import { BALANCE } from '../../game/config'
 import { BOSS_DEFINITIONS, type BossId } from '../../game/content/bosses/definitions'
 import { createApexHostChallenge, createApexSnapshot, type ApexHostRequest, type ApexLoadout } from '../../game/content/difficulty/apex'
@@ -13,7 +15,7 @@ import { isEs5Edition } from '../../game/content/es5-edition'
 import { readApexPersonalBest } from '../../meta/apex-records'
 import { applyDocumentLocale, currentLocale, getLocale, LOCALE_OPTIONS, setLocale, t } from '../../i18n'
 
-const props = defineProps<{ embedded?: boolean }>()
+const props = defineProps<{ embedded?: boolean; audio?: AudioSystem }>()
 const emit = defineEmits<{ exit: [] }>()
 onMounted(applyDocumentLocale)
 
@@ -90,16 +92,17 @@ async function launch() {
   if (kind.value === 'daily' && today !== date.value) {
     date.value = today
     dailyUpdated.value = true
+    props.audio?.playSfx('es5-ui', es5UiIndex('inspect'))
     return
   }
   dailyUpdated.value = false
   try {
-    const engine = createEngine({ apex: { ...request.value, recordStorage } })
+    const engine = createEngine({ apex: { ...request.value, recordStorage }, ...(props.audio ? { audio: props.audio, hostOwnsAudio: true } : {}) })
     active.value = engine
     await nextTick()
     engine.start()
     if (engine.ui.mode !== 'play') throw Error('Apex start rejected')
-  } catch { active.value = null; launchFailed.value = true }
+  } catch { active.value = null; launchFailed.value = true; props.audio?.playSfx('es5-ui', es5UiIndex('deny')) }
 }
 watch(kind, () => { dailyUpdated.value = false })
 watch(() => active.value?.ui.mode, async (mode, previous) => {
@@ -114,43 +117,43 @@ watch(() => active.value?.ui.mode, async (mode, previous) => {
 
 <template>
   <App v-if="active" :engine="active" />
-  <main v-else class="es5-apex-launcher" data-es5-apex-launcher>
+  <main v-else class="es5-apex-launcher" data-es5-apex-launcher data-es5-ui-config>
     <section class="es5-apex-panel">
       <header><small>ES5 · APEX</small><h1>{{ t('巔峰試煉') }}</h1><p>{{ t('獨立試煉 · 不發放永久獎勵') }}</p></header>
-      <button v-if="props.embedded" type="button" class="es2-secondary" data-es5-apex-return @click="emit('exit')">{{ t('返回 ES5 模式選單') }}</button>
+      <button v-if="props.embedded" type="button" class="es2-secondary" data-es5-apex-return data-ui-sfx="managed" @click="emit('exit')">{{ t('返回 ES5 模式選單') }}</button>
       <Es2Select id="es5-apex-language" :label="t('介面語言')" :model-value="currentLocale"
-        :options="LOCALE_OPTIONS" @update:model-value="setLocale" />
+        :options="LOCALE_OPTIONS" es5-apex-audio @update:model-value="setLocale" />
       <div class="apex-buttons" role="group" :aria-label="t('選擇遠征試煉')">
-        <button v-for="option in categories" :key="option.id" type="button" :data-apex-kind="option.id" :aria-pressed="kind === option.id" @click="kind = option.id">{{ t(option.label) }}</button>
+        <button v-for="option in categories" :key="option.id" type="button" data-ui-sfx="tab" :data-apex-kind="option.id" :aria-pressed="kind === option.id" @click="kind = option.id">{{ t(option.label) }}</button>
       </div>
       <template v-if="kind !== 'daily'">
         <h2>{{ t('選擇英雄') }}</h2>
         <div class="apex-buttons" role="group" :aria-label="t('選擇英雄')">
-          <button v-for="item in heroes" :key="item.id" type="button" :data-apex-hero="item.id" :aria-pressed="hero === item.id" @click="chooseHero(item.id)">{{ getLocale() === 'en' ? item.nameEn : item.name }}</button>
+          <button v-for="item in heroes" :key="item.id" type="button" data-ui-sfx="tab" :data-apex-hero="item.id" :aria-pressed="hero === item.id" @click="chooseHero(item.id)">{{ getLocale() === 'en' ? item.nameEn : item.name }}</button>
         </div>
       </template>
       <template v-if="kind === 'mythic'">
         <h2>{{ t('選擇神話首領') }}</h2>
         <div class="apex-buttons" role="group" :aria-label="t('選擇神話首領')">
-          <button v-for="boss in mythicBosses" :key="boss.id" type="button" :data-apex-boss="boss.id" :aria-pressed="bossId === boss.id" @click="bossId = boss.id">{{ t(boss.title) }}</button>
+          <button v-for="boss in mythicBosses" :key="boss.id" type="button" data-ui-sfx="tab" :data-apex-boss="boss.id" :aria-pressed="bossId === boss.id" @click="bossId = boss.id">{{ t(boss.title) }}</button>
         </div>
         <p>{{ t('固定配裝 · 直接對戰 · 三階段 · {seconds} 秒內擊敗首領', { seconds: BALANCE.bosses.mythicTrial.timeLimitSeconds }) }}</p>
       </template>
       <template v-if="kind === 'fair'">
         <h2>{{ t('虛擬配裝預算') }}</h2>
-        <div class="apex-buttons" role="group" :aria-label="t('虛擬配裝預算')"><button v-for="value in budgets" :key="value" type="button" :data-apex-budget="value" :aria-pressed="budget === value" @click="chooseBudget(value)">{{ value }}</button></div>
+        <div class="apex-buttons" role="group" :aria-label="t('虛擬配裝預算')"><button v-for="value in budgets" :key="value" type="button" data-ui-sfx="tab" :data-apex-budget="value" :aria-pressed="budget === value" @click="chooseBudget(value)">{{ value }}</button></div>
         <p>{{ t('更換英雄或預算會重置配裝') }}</p>
         <p role="status">{{ challenge?.snapshot.spent ?? 0 }} / {{ budget }}</p>
         <div class="apex-buttons" role="group" :aria-label="t('技能分類')">
-          <button type="button" :aria-pressed="group === 'core'" @click="group = 'core'">{{ t('核心研究') }}</button>
-          <button v-for="item in groups" :key="item.id" type="button" :aria-pressed="group === item.id" @click="group = item.id">{{ getLocale() === 'en' ? item.nameEn : item.name }}</button>
+          <button type="button" data-ui-sfx="tab" :aria-pressed="group === 'core'" @click="group = 'core'">{{ t('核心研究') }}</button>
+          <button v-for="item in groups" :key="item.id" type="button" data-ui-sfx="tab" :aria-pressed="group === item.id" @click="group = item.id">{{ getLocale() === 'en' ? item.nameEn : item.name }}</button>
         </div>
         <div v-for="node in nodes" :key="node.id" class="apex-rank">
           <span>{{ node.label }}</span>
-          <button type="button" :aria-label="t('降低{name}等級', { name: node.label })" :disabled="!valid(rankCandidate(node.id,-1))" @click="rankChange(node.id,-1)">−</button>
+          <button type="button" data-ui-sfx="change" :aria-label="t('降低{name}等級', { name: node.label })" :disabled="!valid(rankCandidate(node.id,-1))" @click="rankChange(node.id,-1)">−</button>
           <strong :data-apex-rank="node.id">{{ build.ranks[node.id] ?? 0 }}</strong>
-          <button type="button" :data-apex-add="node.id" :aria-label="t('提升{name}等級', { name: node.label })" :disabled="!valid(rankCandidate(node.id,1))" @click="rankChange(node.id,1)">+</button>
-          <button v-if="node.attunable" type="button" :aria-label="t('調和{name}', { name: node.label })" :aria-pressed="attuned(node.id)" :disabled="!valid(attunementCandidate(node.id))" @click="toggleAttune(node.id)">{{ t('調和') }}</button>
+          <button type="button" :data-apex-add="node.id" data-ui-sfx="change" :aria-label="t('提升{name}等級', { name: node.label })" :disabled="!valid(rankCandidate(node.id,1))" @click="rankChange(node.id,1)">+</button>
+          <button v-if="node.attunable" type="button" data-ui-sfx="change" :aria-label="t('調和{name}', { name: node.label })" :aria-pressed="attuned(node.id)" :disabled="!valid(attunementCandidate(node.id))" @click="toggleAttune(node.id)">{{ t('調和') }}</button>
         </div>
       </template>
       <div v-if="challenge" class="apex-details" data-apex-rules>
@@ -163,7 +166,7 @@ watch(() => active.value?.ui.mode, async (mode, previous) => {
         <span>{{ t('個人最佳紀錄') }}: {{ best ? (kind === 'mythic' ? t(best.victory ? '最快通關 {seconds} 秒' : '最長生存 {seconds} 秒', { seconds: best.seconds }) : t('擊敗 {kills} · 存活 {seconds} 秒', { kills: best.kills, seconds: best.seconds })) : '—' }}</span>
       </div>
       <p v-if="launchFailed" role="alert">{{ t('無法啟動試煉') }}</p>
-      <button ref="launchButton" class="apex-launch" data-apex-launch type="button" :disabled="!challenge" @click="launch">{{ t('踏入幽暮之門') }}</button>
+      <button ref="launchButton" class="apex-launch" data-apex-launch data-ui-sfx="managed" type="button" :disabled="!challenge" @click="launch">{{ t('踏入幽暮之門') }}</button>
     </section>
   </main>
 </template>

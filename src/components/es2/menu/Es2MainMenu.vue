@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { es5UiEnabled } from '../../../game/audio/es5-interface'
 import { currentLocale, t } from '../../../i18n'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import Es2EmberWallet from './Es2EmberWallet.vue'
@@ -89,7 +90,9 @@ function moveExpeditionTab(event: KeyboardEvent): void {
         ? expeditionKind.value === 'expedition' ? 'hero-trial' : 'expedition' : null
   if (!kind) return
   event.preventDefault()
-  expeditionKind.value = kind
+  const target = menu.value?.querySelector<HTMLButtonElement>(`[data-es2-expedition-kind="${kind}"]`)
+  if (es5UiEnabled() && !event.repeat && target) target.click()
+  else expeditionKind.value = kind
   void nextTick(() => focusExpeditionTab(kind))
 }
 function toggleExpeditionPage(event: MouseEvent): void {
@@ -179,13 +182,13 @@ const moveHero = (event: KeyboardEvent, id: JobId): void => { void moveHeroSelec
           <div class="es2-menu-brand"><span class="es2-eyebrow">{{ t('✦ 天穹星蝕 ✦') }}</span><h1>{{ titleParts[0] }}<em v-if="titleParts.length > 1">{{ ' ' + titleParts.slice(1).join(' ') }}</em></h1><p>{{ t("穿越失落的國度，成為黑夜之後的第一道曙光。") }}</p></div>
           <div class="es2-top-actions"><span id="gameVersion" class="es2-version menu-version">v{{ version }}</span>
             <slot name="account" />
-            <button type="button" class="es2-icon-button" data-es2-settings :aria-label="t('開啟遊戲設定')" :title="t('開啟遊戲設定')" @click="emit('settings')"><span aria-hidden="true">⚙</span></button>
+            <button type="button" class="es2-icon-button" data-es2-settings :data-ui-sfx="es5UiEnabled() ? 'managed' : undefined" :aria-label="t('開啟遊戲設定')" :title="t('開啟遊戲設定')" @click="emit('settings')"><span aria-hidden="true">⚙</span></button>
             <button v-if="needsAudioUnlock" type="button" class="es2-icon-button" data-es2-audio-unlock @click="emit('enableAudio')">{{ t("♫ 啟用音樂") }}</button>
           </div>
         </header>
         <div v-if="$slots['preview-return']" class="es2-preview-navigation"><slot name="preview-return" /></div>
         <nav class="es2-hall-navigation" data-es2-hall-navigation :aria-label="t('冒險者殿堂')">
-          <div class="es2-hall-heading"><div class="es2-hall-heading__title"><button v-if="archiveView !== 'main'" type="button" class="es2-return-lobby" data-es2-return-lobby data-ui-sfx="select" @click="emit('navigate', 'main')"><span aria-hidden="true">‹</span> {{ t('返回主選單') }}</button><strong v-else>{{ t('冒險者殿堂') }}</strong></div><Es2EmberWallet :embers="profile?.embers ?? 0" /></div>
+          <div class="es2-hall-heading"><div class="es2-hall-heading__title"><button v-if="archiveView !== 'main'" type="button" class="es2-return-lobby" data-es2-return-lobby :data-ui-sfx="es5UiEnabled() ? 'back' : 'select'" @click="emit('navigate', 'main')"><span aria-hidden="true">‹</span> {{ t('返回主選單') }}</button><strong v-else>{{ t('冒險者殿堂') }}</strong></div><Es2EmberWallet :embers="profile?.embers ?? 0" /></div>
           <div class="es2-hall-links"><button v-for="link in fixedCampaign ? links.filter(item => item.id !== 'progression') : links" :key="link.id" type="button" data-ui-sfx="select" :aria-current="archiveView === link.id ? 'page' : undefined" @click="emit('navigate', link.id)"><span aria-hidden="true">{{ link.icon }}</span>{{ t(link.name) }}</button></div>
         </nav>
         <div class="es2-menu-layout" data-es2-lobby-content :hidden="archiveView !== 'main'">

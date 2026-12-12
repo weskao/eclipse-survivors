@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { es5UiEnabled } from '../../../game/audio/es5-interface'
 import { t } from '../../../i18n'
 import type { RunModeId } from '../../../meta/types'
 import { upgradeKeyIndex } from '../../../game/input'
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 const props = withDefaults(defineProps<{
   active: boolean; title: string; subtitle?: string; dismissible?: boolean; cancelBlocked?: boolean; modeTheme?: RunModeId
-  wide?: boolean; bodyFocusable?: boolean; variant?: 'default' | 'choice' | 'settings' | 'result'; tone?: 'neutral' | 'legendary' | 'victory' | 'defeat'
+  wide?: boolean; bodyFocusable?: boolean; managedDismiss?: boolean; variant?: 'default' | 'choice' | 'settings' | 'result'; tone?: 'neutral' | 'legendary' | 'victory' | 'defeat'
 }>(), { dismissible: true, wide: false, variant: 'default', tone: 'neutral' })
 const emit = defineEmits<{ cancel: []; shortcut: [event: KeyboardEvent] }>()
 const headingId = useId()
@@ -40,7 +41,7 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.key === 'Escape') {
     event.preventDefault()
     event.stopImmediatePropagation()
-    if (props.dismissible && !props.cancelBlocked) emit('cancel')
+    dismiss(true)
     return
   }
   if (event.key === 'Tab') {
@@ -71,7 +72,12 @@ function onKeydown(event: KeyboardEvent): void {
   event.stopPropagation()
   emit('shortcut', event)
 }
-function onOutside(): void { if (props.dismissible && !props.cancelBlocked) emit('cancel') }
+function dismiss(nonButton: boolean): void {
+  if (!props.dismissible || props.cancelBlocked) return
+  if (nonButton && props.variant !== 'settings' && !props.managedDismiss && es5UiEnabled())
+    dialog.value?.dispatchEvent(new Event('es5-ui-dismiss', { bubbles: true }))
+  emit('cancel')
+}
 let backdropPointer: number | null = null
 let backdropReleased = false
 function clearBackdropPress(): void {
@@ -92,9 +98,9 @@ function onBackdropPointerUp(event: PointerEvent): void {
 function onBackdropClick(event: MouseEvent): void {
   // Keep the overlay through the complete gesture; an unfinished press must
   // never expose a different game control underneath the release.
-  const dismiss = backdropReleased && event.target === event.currentTarget
+  const completed = backdropReleased && event.target === event.currentTarget
   clearBackdropPress()
-  if (dismiss) onOutside()
+  if (completed) dismiss(true)
 }
 watch(() => props.active, active => {
   clearBackdropPress()
@@ -114,11 +120,11 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body">
     <div v-if="active" class="es2-backdrop" :class="{ 'es2-backdrop-preferences': variant === 'settings', 'es2-backdrop-result': variant === 'result' }" :data-es2-dialog-dismiss-surface="dismissible && !cancelBlocked ? '' : undefined" @pointerdown.capture="onBackdropPointerDown" @pointerdown.self.stop @pointerup.capture="onBackdropPointerUp" @pointercancel.capture="clearBackdropPress" @click.stop="onBackdropClick">
-      <section ref="dialog" class="es2-dialog" :data-es2-mode-theme="modeTheme" :class="[`es2-tone-${tone}`, { 'es2-dialog-wide': wide, 'es2-dialog-choice': variant === 'choice', 'es2-dialog-preferences': variant === 'settings', 'es2-dialog-result': variant === 'result' }]"
+      <section ref="dialog" class="es2-dialog" data-es5-audio-dismiss :data-es2-mode-theme="modeTheme" :class="[`es2-tone-${tone}`, { 'es2-dialog-wide': wide, 'es2-dialog-choice': variant === 'choice', 'es2-dialog-preferences': variant === 'settings', 'es2-dialog-result': variant === 'result' }]"
         role="dialog" aria-modal="true" :aria-labelledby="headingId" tabindex="-1" @pointerdown.stop>
         <header class="es2-dialog-header">
           <div><span class="es2-eyebrow">✦ ECLIPSE SURVIVORS ✦</span><h2 :id="headingId" :class="{ 'es2-dialog-title-with-leading': $slots['title-leading'] }"><slot name="title-leading" /><span v-if="$slots['title-leading']">{{ title }}</span><template v-else>{{ title }}</template></h2><p v-if="subtitle">{{ subtitle }}</p></div>
-          <div class="es2-dialog-header-actions"><slot name="header-actions" /><button v-if="dismissible" type="button" class="es2-close" :disabled="cancelBlocked" :aria-label="t('關閉對話視窗')" @click="onOutside">×</button></div>
+          <div class="es2-dialog-header-actions"><slot name="header-actions" /><button v-if="dismissible" type="button" class="es2-close" :data-ui-sfx="(variant === 'settings' || managedDismiss) && es5UiEnabled() ? 'managed' : 'back'" :disabled="cancelBlocked" :aria-label="t('關閉對話視窗')" @click="dismiss(false)">×</button></div>
         </header>
         <slot name="before-body" />
         <div class="es2-dialog-body" :tabindex="bodyFocusable ? 0 : undefined" :role="bodyFocusable ? 'region' : undefined" :aria-label="bodyFocusable ? title : undefined"><slot /></div>
