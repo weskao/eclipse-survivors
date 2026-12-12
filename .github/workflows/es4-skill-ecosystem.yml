@@ -1,7 +1,7 @@
 name: ES4 skill ecosystem verification
 on:
   push:
-    branches: [feature/es4-adventurer-hall-skill-ecosystem, feature/es5-integrated]
+    branches: [feature/es4-adventurer-hall-skill-ecosystem, feature/es5-integrated, feature/es5-boss-native-animation]
   workflow_dispatch:
 permissions:
   contents: read
@@ -58,7 +58,7 @@ jobs:
       - run: pnpm check-release
         if: success() || failure()
       - name: Verify the ES5 publication artifact without deployment
-        if: github.ref == 'refs/heads/feature/es5-integrated'
+        if: github.ref == 'refs/heads/feature/es5-integrated' || github.ref == 'refs/heads/feature/es5-boss-native-animation'
         run: |
           pnpm build:es5
           pnpm check-release --es5-edition
