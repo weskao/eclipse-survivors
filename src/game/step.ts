@@ -15,7 +15,7 @@ import type { ContentRegistry } from './content/registry'
 import type { FactionBridge } from './content/enemies/integration'
 import { hasWonRun } from '../meta/modes'
 import { tickWorld } from './events'
-import { resolveObstacleCollision } from './world'
+import { HERO_OBSTACLE_RADIUS, resolveObstacleCollision } from './world'
 import { tickEnemies, tickEnemyProjectiles } from './enemies/ai'
 import { advanceRunClock, minmax } from './math'
 import { moveHero } from './movement'
@@ -238,7 +238,7 @@ export function step(s: GameState, dt: number, input: MoveInput, hooks: GameHook
     tickSpawning(s, dt, hooks, bosses?.spawn, factions?.runtime.enemies.length ?? 0, factions)
   }
   moveHero(s, input, dt, factions?.movementMultiplier ?? 1)
-  const free = resolveObstacleCollision(s.currentScene, hero.x, hero.y, 17)
+  const free = resolveObstacleCollision(s.currentScene, hero.x, hero.y, HERO_OBSTACLE_RADIUS)
   hero.x = free.x; hero.y = free.y
   if (s.eclipseWorld) {
     tickEclipseWorld(s,hooks,17,factions,undefined,!bosses?.hasChapterWarning?.(s))

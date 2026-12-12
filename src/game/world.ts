@@ -2,6 +2,9 @@ import { TAU } from './constants'
 import { hash } from './math'
 import type { Point } from './types'
 
+/** Shared physical footprint of the player against solid world terrain. */
+export const HERO_OBSTACLE_RADIUS = 17
+
 export interface WorldObstacle extends Point { r: number; variant: number }
 export interface WorldHazard extends Point { r: number; phase: number }
 export type HazardPhase = 'idle' | 'warning' | 'active'

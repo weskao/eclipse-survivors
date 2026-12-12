@@ -225,7 +225,7 @@ describe('createRenderAssets', () => {
     expect(assets.props.tree.width).toBe(230)
     expect(assets.props.ruin.width).toBe(148)
     expect(assets.props.crystal.width).toBe(120)
-    expect(made).toHaveLength(9 + 3 + 8 + 1 + 2)
+    expect(made).toHaveLength(9 + 3 + 8 + 6 + 1 + 2)
     expect(made.every((m) => m.fake.calls.includes('fill') || m.fake.calls.includes('stroke'))).toBe(true)
   })
 })
@@ -241,7 +241,7 @@ describe('drawFrame', () => {
     expect(calls).not.toContain('strokeText')
     const biomeTiles = assets.biomes.map(b => b.tile)
     const landmarks = assets.biomes.map(b => b.landmark)
-    const props = Object.values(assets.props)
+    const props = [...Object.values(assets.props), ...assets.obstacleBases]
     expect(drawn.every(d => d === assets.art.courtyard || biomeTiles.includes(d as HTMLCanvasElement) || landmarks.includes(d as HTMLCanvasElement) || props.includes(d as HTMLCanvasElement))).toBe(true)
     expect(calls.at(-1)).toBe('fillRect')
   })

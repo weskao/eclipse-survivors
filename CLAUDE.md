@@ -56,6 +56,7 @@ Each requirement lives in exactly one file, never a copy here and in a rule. Rul
 | Any audio-affecting UI, lobby / in-battle input, audio unlock / gesture recovery, BGM continuity, victory/defeat result music, performance, music transition, hero basic and active skill SFX | `.claude/rules/ui-audio.md` |
 | Any gameplay number, including 「永久強化」/暮光餘燼 | `.claude/rules/game-balance-config.md` |
 | Game logic, AI, combat, collisions, world, rendering, VFX, perf-critical UI | `.claude/rules/realtime-performance.md` |
+| Terrain depth, chapter materials and physical blocking feedback | `.claude/rules/rendering-budget.md` — Terrain blocking readability |
 | Any effect, projectile, particle, skill card, HUD treatment, character/BOSS visual (§8 VFX gate, §9 single-owner rendering) | `.claude/rules/rendering-budget.md` |
 | Character CRUD: heroes, enemies, bosses, NPCs, summons, portraits, animations | `.claude/rules/character-art-3x.md` (§5 CRUD gate) |
 | Directional or animated character art: facings, mirror reuse, atlases (§3, §4) | `.claude/rules/character-directions-atlas.md` |

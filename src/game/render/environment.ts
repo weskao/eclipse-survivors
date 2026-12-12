@@ -1,3 +1,4 @@
+import { obstacleTheme, paintObstacleEdge } from './obstacle-visual'
 import { t } from '../../i18n'
 import { SCENE, TAU } from '../constants'
 import type { Artwork } from '../art'
@@ -26,7 +27,7 @@ const AMBIENT_SAMPLES = Array.from({ length: 37 }, (_, i) => [hash(i, 7), hash(i
 // retaining canvases or unlimited color/radius variants.
 const glowGradients = new WeakMap<Ctx2D, Map<string, CanvasGradient>>()
 
-export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: Props, biomes: BiomeArt[], ox: number, oy: number, world?: WorldRuntimeImages): void {
+export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: Props, biomes: BiomeArt[], ox: number, oy: number, world?: WorldRuntimeImages, obstacleBases?: readonly HTMLCanvasElement[]): void {
   const { W, H } = s
   const biome = biomes[s.currentScene] ?? biomes[0]!
   const biomeId = BIOME_IDS[s.currentScene]
@@ -67,14 +68,18 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
     }
     ctx.restore()
   }
+  const theme = obstacleTheme(s)
+  const base = obstacleBases?.[theme]
   for (const o of nearbyObstacles(s.currentScene, centerX, centerY, extent)) {
     const x = o.x + ox
     const y = o.y + oy
     if (x < -110 || x > W + 110 || y < -180 || y > H + 80) continue
+    // The shaded plinth exposes the collision footprint, not a second scenery sprite.
+    if (base) ctx.drawImage(base, x - o.r * 1.5, y - o.r * 1.5, o.r * 3, o.r * 3)
     if (authoredDecor && decor) {
       // Decoration is visual only: authoritative collision still uses the original obstacle.
       ctx.save()
-      ctx.globalAlpha = 0.76
+      ctx.globalAlpha = 1
       const sourceSide = decor.naturalHeight
       ctx.drawImage(decor, (o.variant % 4) * sourceSide, 0, sourceSide, sourceSide, x - 55, y - 105, 110, 110)
       ctx.restore()
@@ -83,6 +88,7 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
     else if (s.currentScene === 1 && o.variant === 1) ctx.drawImage(props.crystal, x - 34, y - 90, 68, 95)
     else if (s.currentScene === 2 && o.variant === 2) ctx.drawImage(props.crystal, x - 38, y - 105, 76, 110)
     else ctx.drawImage(biome.landmark, x - 72, y - 156, 144, 176)
+    paintObstacleEdge(ctx, o, ox, oy, theme, s.mode === 'play' ? s.hero : undefined)
   }
 }
 

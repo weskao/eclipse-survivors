@@ -16,6 +16,7 @@ import { bossRigCandidateIdFor, bossRigPhaseIdFor, bossRigPrototypeIdFor, select
 import type { FactionBridge } from '../content/enemies/integration'
 import { drawBossImpacts, drawBossTelegraphs, preloadBossAttackArt } from '../content/bosses/render'
 import { drawOathWorld } from '../content/difficulty/oath-render'
+import { buildObstacleBases } from './obstacle-visual'
 import { buildBiomeArt, type BiomeArt } from './biome-art'
 import { currentSceneInfo } from '../state'
 import type { ContentVisualFx, GameState, Hero, Mob } from '../types'
@@ -119,6 +120,7 @@ export interface RenderAssets {
   cameraShakeEnabled: () => boolean
   heroHpBarEnabled: () => boolean
   heroXpBarEnabled: () => boolean
+  obstacleBases: HTMLCanvasElement[]
   biomes: BiomeArt[]
   depthOrder: (Hero | Mob)[]
   heroAttackArt?: HeroAttackSprites
@@ -154,6 +156,7 @@ export function createRenderAssets(art: Artwork, makeCanvas: MakeCanvas = domCan
     depthOrder: [],
     ...(import.meta.env.DEV && typeof window !== 'undefined' ? { pixiSceneQa: atmosphereRequested(true, window.location.search) } : {}),
     biomes: buildBiomeArt(makeCanvas),
+    obstacleBases: buildObstacleBases(makeCanvas),
     heroAttackArt: sharedHeroAttackArt(),
     magicGlow: buildMagicGlow(makeCanvas),
     gems: buildGemSprites(makeCanvas),
@@ -219,7 +222,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
       oy += Math.cos(s.worldClock * 17) * nudge * .55
     }
   }
-  paintEnvironment(ctx, s, assets.art, assets.props, assets.biomes, ox, oy, assets.productionWorld)
+  paintEnvironment(ctx, s, assets.art, assets.props, assets.biomes, ox, oy, assets.productionWorld, assets.obstacleBases)
   const scene = currentSceneInfo(s)
   const cached = assets.weatherCache
   if (!cached || cached.ctx !== ctx || cached.width !== W || cached.height !== H || cached.weather !== scene.weather) {
