@@ -54,6 +54,9 @@ import { measureMonsterPortrait } from './monster-portrait-fit'
 
 const props = defineProps<{ id: Exclude<MonsterId, ChapterBossId>; label: string }>()
 const reviewed = shallowRef<Portrait>()
+// An asynchronously resolved image belongs to one identity, not the component
+// instance. Reusing a card must never lend that image to its next monster.
+const reviewedId = shallowRef<EnemyMonsterId>()
 const surface = shallowRef<HTMLElement | null>(null)
 if (import.meta.env.DEV && typeof window !== 'undefined') {
   const query = new URLSearchParams(window.location.search)
@@ -79,6 +82,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
     watchEffect(onInvalidate => {
       const id = props.id
       if (!isEnemyMonster(id) || isEvolvedMonster(id)) return
+      reviewedId.value = id
       reviewed.value = undefined
       if (still?.value ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return
       if (!candidates.has(id) && !near.value) return
@@ -93,6 +97,7 @@ if (import.meta.env.DEV && typeof window !== 'undefined') {
 watchEffect(onInvalidate => {
   const id = props.id
   if (!isEvolvedMonster(id)) return
+  reviewedId.value = id
   let live = true
   onInvalidate(() => { live = false })
   const candidate = candidateFor(id)
@@ -100,7 +105,7 @@ watchEffect(onInvalidate => {
   void candidate.ready.then(value => { if (live) reviewed.value = value })
 })
 const portrait = computed<Portrait | undefined>(() => {
-  if (reviewed.value) return reviewed.value
+  if (reviewed.value && reviewedId.value === props.id) return reviewed.value
   const id = props.id
   if (isEvolvedMonster(id)) return
   if (isNamedBoss(id)) return { src: WORLD_ART.bosses[id], columns: 3, rows: 1 }

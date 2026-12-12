@@ -35,3 +35,35 @@ poses are retained while winding up or releasing an attack; injury art
 appears when it does not obscure those tells. Reduced Motion preserves
 the static/suppressed path. Browser coverage and physical handset/art
 acceptance are distinct; the action art does not carry over ES4 approvals.
+
+## Bestiary identity review (2026-12-12)
+
+The existing ten ES5 portraits were checked against the original manifest
+and their own first Battle cells. They already depict ten distinct evolved
+identities; generating replacements would unnecessarily diverge from their
+in-game appearances. Original creatures still belong in the encyclopedia,
+but are no longer mixed ahead of the ES5 variants in the ES5 edition or its
+integrated developer launcher. The first collection is now **ES5 Evolved**,
+followed by **Original Creatures** and **Bosses**, with independent counts.
+
+`make dev` is the unlocked, read-only archive preview: it shows the ten
+ES5 portraits without manufacturing defeats. `make preview-es5` is the
+standalone edition: a fresh profile retains undiscovered silhouettes and
+only records real settled discoveries. The collection caption explains the
+D2 evolved-enemy route. Each discovered grid card and its dossier share the
+same exact portrait; a reused portrait component cannot keep the prior
+monster's image after its identity changes.
+
+Regression evidence: three new cases failed before the change (two ES5
+collection modes and evolved-to-original portrait reuse); all four focused
+catalog/portrait/native-art suites pass (27 cases). Production browser and
+responsive evidence are reported separately from physical-device acceptance.
+
+`node scripts/es5-bestiary-browser.mjs` verifies both local servers (defaults:
+standalone edition `http://127.0.0.1:4181/`, integrated preview
+`http://127.0.0.1:5181/`; override `EDITION_URL` / `DEV_URL`). On Chromium it
+verified ten locked entries on a fresh edition profile, all ten distinct
+portraits and ability images in grid/dossiers in the unlocked preview and
+an isolated discovered-edition fixture, plus 375 px layout with reachable
+48 px category controls and no horizontal page overflow. The fixture is
+solely a UI test, not a claim of ten naturally completed encounters.

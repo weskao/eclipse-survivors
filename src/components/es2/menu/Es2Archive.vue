@@ -50,13 +50,19 @@ const monsterEntries = computed(() => {
     return { ...mob, preview, available: mob.count > 0 || preview }
   })
 })
-const monsterCategories = [
-  { id: 'enemies', label: '魔物', icon: '✦' },
+const es5Collections = import.meta.env.VITE_ES5_EDITION === '1' ||
+  (import.meta.env.DEV && (import.meta.env.VITE_ES5_INTEGRATED === '1' || previewEs5Monsters))
+type MonsterCategory = 'evolved' | 'enemies' | 'bosses'
+const monsterCategories: readonly { id: MonsterCategory; label: string; icon: string }[] = [
+  ...(es5Collections ? [{ id: 'evolved' as const, label: 'ES5 進化魔物', icon: '✧' }] : []),
+  { id: 'enemies', label: es5Collections ? '原生魔物' : '魔物', icon: '✦' },
   { id: 'bosses', label: '首領', icon: '♛' },
 ] as const
-const monsterCategory = ref<(typeof monsterCategories)[number]['id']>('enemies')
+const monsterCategory = ref<MonsterCategory>(es5Collections ? 'evolved' : 'enemies')
 const monsterCollections = computed(() => monsterCategories.map(category => {
-  const cards = monsterEntries.value.filter(mob => isEnemyMonster(mob.id) === (category.id === 'enemies'))
+  const cards = monsterEntries.value.filter(mob => category.id === 'evolved' ? isEvolvedMonster(mob.id)
+    : category.id === 'bosses' ? !isEnemyMonster(mob.id)
+      : isEnemyMonster(mob.id) && (!es5Collections || !isEvolvedMonster(mob.id)))
   return { ...category, cards, discovered: cards.filter(mob => mob.count > 0).length }
 }))
 // The vault is an encyclopedia, not the transient combat inventory. A ready
@@ -170,7 +176,7 @@ const achievementArt: Record<string, string> = {
       <div><b data-es2-archive-count :data-es2-achievement-count="view === 'achievements' ? '' : undefined">{{ collectionProgress.count }} / {{ collectionProgress.total }}</b><small>{{ t(collectionProgress.label) }}</small></div>
     </div>
     <template v-if="view === 'monsters'">
-      <div class="es2-monster-categories" role="group" :aria-label="t('魔物圖鑑')">
+      <div class="es2-monster-categories" :class="{ 'es2-monster-categories--es5': es5Collections }" role="group" :aria-label="t('魔物圖鑑')">
         <button v-for="collection in monsterCollections" :id="'es2MonsterCategory-' + collection.id" :key="collection.id"
           type="button" :data-monster-category="collection.id" data-ui-sfx="select"
           :aria-pressed="monsterCategory === collection.id" :aria-controls="'es2MonsterCollection-' + collection.id"
@@ -185,6 +191,7 @@ const achievementArt: Record<string, string> = {
       <section v-for="collection in monsterCollections" v-show="monsterCategory === collection.id" :key="collection.id"
         :id="'es2MonsterCollection-' + collection.id" class="es2-archive-section" :data-monster-collection="collection.id"
         :aria-labelledby="'es2MonsterCategory-' + collection.id">
+        <p v-if="collection.id === 'evolved'" class="es2-es5-catalog-note" data-es5-catalog-note>{{ t('ES5 專屬進化形態，圖鑑與戰鬥使用同一套角色美術。在進化魔物 D2 遠征擊倒後收錄。') }}</p>
         <div class="es2-archive-grid">
           <Es2ArchiveCard v-for="mob in collection.cards" :key="mob.id" :class="{ 'es2-locked': !mob.available }"
             :data-monster-entry="mob.id" :title="t(mob.available ? mob.label : '???')" :detail-id="mob.available ? 'monster:' + mob.id : undefined" @open="open">
@@ -289,6 +296,11 @@ const achievementArt: Record<string, string> = {
 [data-es2-archive-page="monsters"] [data-es2-archive-count]{font-size:.92rem}
 .es2-monster-categories{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 clamp(8px,1.4vw,18px)
+}
+.es2-monster-categories--es5{grid-template-columns:repeat(3,minmax(0,1fr))}
+.es2-es5-catalog-note{margin:0 0 12px;color:#cbd2d8;font-size:.82rem;line-height:1.5}
+@media(max-width:480px){
+  .es2-monster-categories--es5 .es2-monster-category-icon{display:none}
 }
 .es2-monster-categories button{
   display:flex;align-items:center;gap:clamp(5px,1.4vw,12px);min-width:0;min-height:48px;

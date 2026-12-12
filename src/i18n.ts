@@ -12,6 +12,9 @@ export interface LocaleStorage { getItem(key: string): string | null; setItem(ke
 export const LOCALE_STORAGE_KEY = 'eclipse-survivors-locale'
 
 const english = new Map<string, string>([
+  ['ES5 進化魔物','ES5 Evolved'],
+  ['原生魔物','Original Creatures'],
+  ['ES5 專屬進化形態，圖鑑與戰鬥使用同一套角色美術。在進化魔物 D2 遠征擊倒後收錄。','Distinct ES5 forms with the same character art in the Bestiary and battle. Defeat them in the D2 Evolved Enemies expedition to record discoveries.'],
   ['危險環帶：往內或往外避開','Danger ring: move inside or outside'],
   ['危險區域：離開圓圈','Danger circle: move outside'],
   ['正在載入章節首領美術…','Loading chapter boss artwork…'],

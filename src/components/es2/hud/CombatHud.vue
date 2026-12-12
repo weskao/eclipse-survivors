@@ -12,6 +12,7 @@ import { LOW_HP_PCT } from '../../../game/constants'
 import { healthBarColor } from '../../../game/render/health-bars'
 import type { MotionSetting } from '../../../game/content/accessibility/preferences'
 import { useHeroHealthMotion } from './hero-health-motion'
+import { es5UiEnabled } from '../../../game/audio/es5-interface'
 import { lowHealthTier } from './low-health'
 import '../../../styles/es2/low-health.css'
 import HeroPortrait from '../hero-roster/HeroPortrait.vue'
@@ -68,6 +69,8 @@ const equipmentDock = shallowRef<HTMLElement | null>(null)
 const skillKey = (id: string): DetailId => `skill:${id}`
 const relicKey = (id: string): DetailId => `relic:${id}`
 const canInspect = () => props.active && props.canReturnHome !== false
+const detailSound = (id: DetailId) => !es5UiEnabled() ? undefined
+  : !canInspect() ? 'silent' : selectedId.value === id ? 'back' : 'inspect'
 function clearPreview(): void {
   hoveredId.value = null
   focusedId.value = null
@@ -121,14 +124,20 @@ function onDocumentKey(event: KeyboardEvent): void {
   if (event.key === 'Escape' && detailId.value) {
     event.preventDefault()
     event.stopImmediatePropagation()
+    // Focus/hover previews dismiss quietly; only deliberate pinning owns a cue.
+    if (selectedId.value) playDismiss(equipmentDock.value)
     clearDetail()
     return
   }
   if (infoOpen.value && event.key === 'Escape') {
     event.preventDefault()
     event.stopImmediatePropagation()
+    playDismiss(infoButton.value)
     closeInfo(true)
   }
+}
+function playDismiss(anchor: HTMLElement | null): void {
+  if (es5UiEnabled()) anchor?.dispatchEvent(new Event('es5-ui-dismiss', { bubbles: true }))
 }
 watch(() => [props.active, props.canReturnHome], ([active, canReturnHome]) => {
   if (!active || canReturnHome === false) closeInfo()
@@ -252,7 +261,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
       <div class="es2-hud__top-right">
         <div class="es2-hud__counter-row">
           <button v-if="active && canReturnHome" ref="infoButton" type="button" class="es2-hud__info-toggle" :data-ui-sfx="infoOpen ? 'back' : 'inspect'"
-            data-es2-info-toggle aria-controls="es2-combat-info-panel" :aria-expanded="infoOpen"
+            data-es2-info-toggle data-es5-audio-dismiss aria-controls="es2-combat-info-panel" :aria-expanded="infoOpen"
             :aria-label="t('戰鬥資訊')" @click="infoOpen ? closeInfo() : infoOpen = true">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
               stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false">
@@ -390,13 +399,14 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
           :class="'es2-hud__notice--' + notice.kind">{{ t(notice.text) }}</div>
       </section>
     </div>
-    <footer ref="equipmentDock" class="es2-hud__bottom">
+    <footer ref="equipmentDock" class="es2-hud__bottom" data-es5-audio-dismiss>
       <div v-if="view.relics.length" class="es2-hud__relics es2-hud__plate" :aria-label="t('已裝備遺物')">
         <span class="es2-hud__eyebrow">{{ t('RELICS') }}</span>
         <div class="es2-hud__relic-grid">
           <button v-for="relic in view.relics" :key="relic.id" type="button" :data-es2-relic="relic.id"
             class="es2-hud__relic" :class="'es2-hud__rarity--' + relic.rarity"
             :title="detailId === relicKey(relic.id) ? undefined : t(relic.title)" :aria-label="t(relic.title)"
+            :data-ui-sfx="detailSound(relicKey(relic.id))"
             :aria-pressed="selectedId === relicKey(relic.id)" :aria-describedby="detailId === relicKey(relic.id) ? detailPanelId : undefined"
             @pointerenter="previewItem($event, relicKey(relic.id))" @pointerleave="leaveItem($event, relicKey(relic.id))"
             @focus="focusItem($event, relicKey(relic.id))" @blur="blurItem(relicKey(relic.id))"
@@ -413,6 +423,7 @@ const skillDescription = (skill: (typeof view.value.skills)[number]): string =>
           <button v-for="skill in view.skills" :key="skill.id" type="button" :data-es2-skill="skill.id"
             class="es2-hud__skill" :class="['es2-hud__rarity--' + skill.rarity, { 'es2-hud__skill--evolved': skill.evolved }]"
             :aria-label="t(skillDescription(skill))" :title="detailId === skillKey(skill.id) ? undefined : t(skillDescription(skill))"
+            :data-ui-sfx="detailSound(skillKey(skill.id))"
             :aria-pressed="selectedId === skillKey(skill.id)" :aria-describedby="detailId === skillKey(skill.id) ? detailPanelId : undefined"
             @pointerenter="previewItem($event, skillKey(skill.id))" @pointerleave="leaveItem($event, skillKey(skill.id))"
             @focus="focusItem($event, skillKey(skill.id))" @blur="blurItem(skillKey(skill.id))"

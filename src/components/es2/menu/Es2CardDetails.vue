@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch, watchPostEffect } from 'vue'
 import { fallbackSkillImage } from '../../../game/ui-art'
+import { es5UiEnabled } from '../../../game/audio/es5-interface'
 import { t } from '../../../i18n'
 import { vImageShimmer } from '../../shared/image-shimmer'
 import type { MonsterGroup } from './monster-details'
@@ -60,6 +61,10 @@ function toggleMotion(key: string): void {
   hoveredMotion.value = undefined
   pinnedMotion.value = pinnedMotion.value === key ? null : key
 }
+function keyToggleMotion(event: KeyboardEvent, key: string): void {
+  if (!es5UiEnabled()) toggleMotion(key)
+  else if (!event.repeat) (event.currentTarget as HTMLElement).click()
+}
 watchPostEffect(onCleanup => {
   const key = chosenMotion.value, root = content.value
   motionVisible.value = true
@@ -109,12 +114,13 @@ const playingMotion = computed(() => motionVisible.value ? chosenMotion.value : 
             :data-archive-motion-key="skill.animatedIcon ? motionKey(group.id, skill.id) : undefined"
             :animated-icon="playingMotion === motionKey(group.id, skill.id) ? skill.animatedIcon : undefined"
             :role="skill.animatedIcon && !still ? 'button' : undefined" :tabindex="skill.animatedIcon && !still ? 0 : undefined"
+            :data-ui-sfx="skill.animatedIcon && !still ? 'change' : undefined"
             :aria-pressed="skill.animatedIcon && !still ? pinnedMotion === motionKey(group.id, skill.id) : undefined"
             @pointerenter="skill.animatedIcon && hoverMotion($event, motionKey(group.id, skill.id))"
             @pointerleave="leaveMotion(motionKey(group.id, skill.id))"
             @click="skill.animatedIcon && toggleMotion(motionKey(group.id, skill.id))"
-            @keydown.enter.prevent.stop="skill.animatedIcon && toggleMotion(motionKey(group.id, skill.id))"
-            @keydown.space.prevent.stop="skill.animatedIcon && toggleMotion(motionKey(group.id, skill.id))"
+            @keydown.enter.prevent.stop="skill.animatedIcon && keyToggleMotion($event, motionKey(group.id, skill.id))"
+            @keydown.space.prevent.stop="skill.animatedIcon && keyToggleMotion($event, motionKey(group.id, skill.id))"
             :keep-icon-slot-on-error="!!skill.animatedIcon" :title="skill.title" :description="skill.description" :detail="skill.detail"
             :style="group.color ? { '--es2-special-accent': group.color } : undefined" />
         </section>

@@ -70,6 +70,8 @@ export function resolveUiControl(control: HTMLElement, es5: boolean): UiSignal |
   if (already) return null
   if (marked === 'pause') return ['pause']
   if (marked === 'back' || control.matches('.es2-close, [data-es2-return-lobby], [data-es2-info-close]')) return interfaceSignal('back')
+  // Native details toggles after the click dispatch, so open means closing.
+  if (marked === 'inspect' && control.matches('summary') && control.parentElement?.matches('details[open]')) return interfaceSignal('back')
   if (marked === 'scene' || marked === 'confirm') return interfaceSignal('confirm')
   if (nav) return interfaceSignal('tab')
   if (marked === 'change' || (role === 'switch' || role === 'checkbox')) return interfaceSignal('change')
@@ -88,7 +90,9 @@ export function attachUiFeedback(doc: Document, opts: {
     return control && !inoperable(control) && (!opts.scope || opts.scope(control)) ? control : null
   }
   const activate = (event: Event) => {
-    const control = controlFor(event.target, opts.es5 ? 'button, [role="option"], summary' : 'button, [role="option"]')
+    const control = controlFor(event.target, opts.es5
+      ? 'button, [role="option"], summary, article[data-es2-context-card][data-ui-sfx], [role="button"][data-ui-sfx]'
+      : 'button, [role="option"]')
     if (!control || control.dataset.uiSfx === 'silent') return
     opts.wake()
     const signal = resolveUiControl(control, opts.es5)

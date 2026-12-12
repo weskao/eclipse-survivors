@@ -53,6 +53,15 @@ it('wakes once on completed input, scopes detached controls, and disposes its li
     expect(play).toHaveBeenCalledTimes(1)
   } finally { dispose(); root.remove(); outside.remove() }
 })
+it('uses a back cue on collapse of an inspectable native disclosure but not on an ordinary button', () => {
+  const details = document.createElement('details')
+  details.innerHTML = '<summary data-ui-sfx="inspect">Metrics</summary>'
+  const summary = details.querySelector('summary')!
+  expect(resolveUiControl(summary, true)).toEqual(['es5-ui', es5UiIndex('inspect')])
+  details.open = true
+  expect(resolveUiControl(summary, true)).toEqual(['es5-ui', es5UiIndex('back')])
+  expect(resolveUiControl(button('data-ui-sfx="inspect"'), true)).toEqual(['es5-ui', es5UiIndex('inspect')])
+})
 it('keeps launch and outcome owners explicit in each ES5 surface', () => {
   const file = (name: string) => readFileSync(new URL('../../components/'+name, import.meta.url), 'utf8')
   expect(file('es5/Es5IntegratedPlaytest.vue')).toMatch(/data-es5-integrated-mode[^\n]+data-ui-sfx="managed"/)

@@ -6,8 +6,28 @@ import Es2Archive from './Es2Archive.vue'
 import Es2ArchiveCard from './Es2ArchiveCard.vue'
 import { WORLD_ART } from '../../../game/render/es2/production-world'
 import { relicArtUrl } from '../../../game/relic-art'
+import { attachUiFeedback, es5UiIndex } from '../../../game/audio/es5-interface'
 
 describe('shared archive card presentation', () => {
+  it('gives the same ES5 inspection cue to a card, its Info button, Enter and Space exactly once each', async () => {
+    vi.stubEnv('VITE_ES5_EDITION', '1')
+    const play = vi.fn()
+    const stop = attachUiFeedback(document, { es5: true, wake: vi.fn(), play })
+    const w = mount(Es2ArchiveCard, { attachTo: document.body, props: { title: 'Monster', detailId: 'monster:slime' } })
+    try {
+      await w.get('article strong').trigger('click')
+      await w.get('article').trigger('keydown', { key: 'Enter' })
+      await w.get('article').trigger('keydown', { key: ' ' })
+      await w.get('article').trigger('keydown', { key: 'Enter', repeat: true })
+      await w.get('[data-es2-card-info]').trigger('click')
+      await w.setProps({ detailId: undefined })
+      await w.get('article').trigger('click')
+      expect(w.emitted('open')).toHaveLength(4)
+      expect(play.mock.calls).toEqual(Array.from({ length: 4 }, () => ['es5-ui', es5UiIndex('inspect')]))
+    } finally {
+      stop(); w.unmount(); vi.unstubAllEnvs()
+    }
+  })
   it('uses one centered art slot and shared detail action', async () => {
     const wrapper = mount(Es2ArchiveCard, { props: { title: 'Relic', detailId: 'relic:a' },
       slots: { art: '<img src="relic.webp" alt="Relic" />', default: '<small>Owned</small>' } })

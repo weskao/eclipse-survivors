@@ -15,10 +15,10 @@ another game.
 
 | Moment | Sound and ownership |
 |---|---|
-| Generic button, local utility, entry to a small setting | Short bronze tap; opening detail dialogs, bestiary/skill cards, comboboxes and battle information use the softer latch/open family when marked as inspection. |
+| Generic button, local utility, entry to a small setting | Short bronze tap; opening detail dialogs, bestiary/skill cards (whole card, Info, Enter, or Space), comboboxes and battle information use the softer latch/open family. Explicit dossier motion toggles use a mechanical click; cursor previews stay quiet. |
 | Tabs and local selection | Parchment and light metallic pair: Expedition vs. Hero Trials, Hall categories/trees, Archive collections, trial tiers, mastery tier/boss, Apex rules/hero/boss/budget/tree, Build Lab targets/skills tabs and confirmed dropdown option. Keyboard tab moves and dropdown commits use the same activation path. |
 | Toggle, enable SFX, opt out of reveal; oath, Apex rank/attunement, training loadout | Two-part mechanical click; validated training edits own it. Explicit SFX off is silent immediately, and zero volume never plays a preview. |
-| Back or dismiss | Short falling latch on return or accepted dialog dismissal (close, Escape, or completed backdrop gesture). If the action already pauses/resumes, that semantic cue wins. |
+| Back or dismiss | Short falling latch on return or accepted dialog dismissal (close, Escape, or completed backdrop gesture), including the combat drawer, pinned equipment details, and closing training metrics. Automatic focus/hover detail cleanup is silent. If the action already pauses/resumes, that semantic cue wins. |
 | ES5 mode picker and routes | Existing bronze portal signature opens the picker. Mastery and Apex open with inspection; a successful campaign/mode setup uses the short seal chord; failed setup uses a quiet damped strike. Apex Start, expedition/hero-trial Start, retry and reset use the engine's established start cue, not a second click. |
 | Build Lab, reward choices and combat boundary | Accepted ordinary/faction spawn uses a seal; rejected spawn/skill uses a muted strike. Boss entrance, evolution, pause/resume, valid reroll, reward accept, paid Hall upgrade/unlock, result, finish and exit keep their engine-owned sounds. Open training metrics use the inspection latch. |
 | Hover | One very quiet glint for selected button groups with a mouse only; no repeating across nested text/icons, no touch hover or continuous navigation noise. Hall keeps its authored inspect/hover/rank cues. |
@@ -52,5 +52,6 @@ With Playwright available, start `make preview-es5` and run
 `node scripts/es5-interface-audio-browser.mjs`. The smoke test records actual
 Web Audio one-shot submissions from the built UI across mouse, keyboard and
 emulated touch. It checks native dropdown confirmation, the disabled and
-muted paths, one context, uninterrupted menu music, and the real Build Lab
-battle action. It does not claim physical-speaker listening.
+muted paths, one context, uninterrupted menu music, Hall navigation, battle
+information and equipment details, and real Build Lab controls. It does not
+claim physical-speaker listening.
