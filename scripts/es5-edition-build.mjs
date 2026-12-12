@@ -5,6 +5,8 @@ const env = {
   ...process.env,
   VITE_ES5_EDITION: '1',
   VITE_ES5_INTEGRATED: '0',
+  VITE_ES5_ARCHIVE_PREVIEW: '0',
+  VITE_ES4_HALL: '1',
   VITE_ES2_UNLOCKED: '0',
   VITE_ES2_FIREBASE_EMULATOR: '0',
 }

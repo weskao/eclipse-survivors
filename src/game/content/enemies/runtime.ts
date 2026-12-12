@@ -243,7 +243,17 @@ function addProjectile(
 }
 
 /** Shared pose selection for the renderer and hit-stop snapshot. */
-export function factionPoseFrame(e: FactionEnemy, clock: number): number {
+export function factionPoseFrame(e: FactionEnemy, clock: number, evolvedSpecial = true): number {
+  // The evolved sixth cel is an ability follow-through, not Phantom's invulnerable
+  // phase. Read existing attack clocks only: never invent an FSM state or delay
+  // the warning, collision, release, or recovery to make artwork reachable.
+  if (evolvedSpecial && e.variant) {
+    if (e.variant === 'phantom-hunter' && e.state === 'attack' && e.timer > 0 &&
+      e.timer <= BALANCE.enemies.phantomHunterCandidate.dashSeconds / 2) return 5
+    const abilityActive = e.variant === 'spellguard' ? isIronwallActive(e)
+      : e.variant === 'ragebreaker' ? e.rageArmed && e.hp <= e.max * .5 : true
+    if (abilityActive && e.state === 'recover' && (e.releaseFx ?? 0) > 0 && (e.releaseFx ?? 0) <= .16) return 5
+  }
   return e.state === 'phase' ? 5 : e.state === 'windup' ? 2 : e.state === 'attack' ? 3
     : e.state === 'recover' ? ((e.releaseFx ?? 0) > .16 ? 3 : 4) : (Math.floor(clock * 6 + e.id) & 1)
 }

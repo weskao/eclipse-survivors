@@ -646,3 +646,24 @@ it.each(Object.keys(FACTION_VARIANT_RULES) as FactionVariant[])(
   drawLiveFactionArt(ctx, state, runtime, images, 0, 0)
   expect(calls.pop()?.slice(0, 5)).toEqual([actions, cell, 0, cell, cell])
 })
+
+it.each(['native', 'reduced', 'fallback'] as const)('routes an evolved ability follow-through safely for %s art', mode => {
+  const state=createState(); resetRun(state); state.W=900; state.H=600
+  const runtime=createFactionRuntime()
+  const enemy=spawnFactionEnemy(runtime,'fire-imp',110,150,{variant:'molten-bomber'})!
+  const arena={runtime,hero:{x:0,y:150},width:900,height:600,onHeroDamage:()=>true}
+  for(let i=0;i<300;i++) {
+    tickFactionEnemies(arena,1/60)
+    if(enemy.state==='recover'&&(enemy.releaseFx??0)>0&&(enemy.releaseFx??0)<=.16)break
+  }
+  expect(enemy.state).toBe('recover'); expect(enemy.releaseFx).toBeGreaterThan(0)
+  enemy.visualHold=.05;enemy.visualFrame=5
+  const cell=FACTION_VISUAL_SIZE['fire-imp']*3
+  const base=loaded(cell*6,cell),body=loaded(cell*6,cell)
+  const images={'fire-imp':{body:base,telegraph:loaded(0,0),variantBody:mode==='fallback'?loaded(0,0):body}}
+  const {ctx}=createFakeCtx();const calls:unknown[][]=[]
+  ctx.drawImage=(...args:unknown[])=>{calls.push(args)}
+  drawLiveFactionArt(ctx,state,runtime,images,0,0,undefined,mode==='reduced')
+  const image=mode==='fallback'?base:body
+  expect(calls.find(args=>args[0]===image)?.slice(1,5)).toEqual([cell*(mode==='native'?5:4),0,cell,cell])
+})

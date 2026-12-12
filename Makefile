@@ -21,10 +21,10 @@ DEV_RUN = $(if $(EMULATORS_UP),VITE_ES2_FIREBASE_EMULATOR=1 sh -c,$(WITH_EMULATO
 # Applied only by the Vite dev server (vite.config.ts devEmbers); builds never include it.
 # Dev-server targets only: Vite inlines any exported VITE_* var into a build's import.meta.env.
 ifdef embers
-dev dev-rig dev-pixi dev-unlocked phone phone-unlocked phone-rig: export VITE_ES2_EMBERS := $(embers)
+dev-es5-qa dev-rig dev-pixi dev-unlocked phone phone-unlocked phone-rig: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-rig dev-pixi dev-art dev-result dev-hero-skills dev-unlocked test-unlocked phone phone-unlocked phone-rig build build-es5 preview preview-es5 run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
+.PHONY: setup dev dev-es5-qa dev-rig dev-pixi dev-art dev-result dev-hero-skills dev-unlocked test-unlocked phone phone-unlocked phone-rig build build-es5 preview preview-es5 run test typecheck check-release verify deploy deploy-pages deploy-netlify brand-icons help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -33,7 +33,10 @@ node_modules: package.json pnpm-lock.yaml
 
 setup: node_modules ## Install dependencies from pnpm-lock.yaml
 
-dev: node_modules ## Open the unlocked local ES5 playtest; PORT=5174 or embers=N to override
+dev: node_modules ## Open the full ES5 edition with normal progression; PORT=5174 to override
+	$(PNPM) dev:es5 --edition --host localhost --port $(PORT) --bypass-lock --open
+
+dev-es5-qa: node_modules ## Open unlocked ES5 and inspect all dossiers with a disposable save; embers=N
 	VITE_ES5_ARCHIVE_PREVIEW=1 $(PNPM) dev:es5 --host localhost --port $(PORT) --bypass-lock --open
 
 dev-rig: node_modules ## Start DEV Battle rig QA for heroes, bosses and enemies; supports PORT and embers overrides
@@ -90,17 +93,15 @@ phone-rig: node_modules ## Serve the unlocked DEV rig on trusted Wi-Fi; use the 
 	@echo 'Trusted Wi-Fi only. On the phone, open the Network URL below and append ?es4HeroRigQa=1 (Ctrl+C to stop).'
 	VITE_ES2_FIREBASE_EMULATOR=1 VITE_ES2_UNLOCKED=1 $(PNPM) dev --host 0.0.0.0 --port $(PORT) --strictPort --bypass-lock
 
-build: node_modules ## Build the production site into dist/
-	$(PNPM) build
+build: build-es5 ## Build the production ES5 site into dist-es5/
 
-build-es5: node_modules ## Build the local ES5 edition into dist-es5/ without publishing
+build-es5: node_modules ## Build the production ES5 site without publishing
 	$(PNPM) build:es5
+
+preview: preview-es5 ## Build and preview the same ES5 artifact that ships
 
 preview-es5: build-es5 ## Play the built ES5 edition locally without signing in
 	$(PNPM) preview:es5 --host localhost --port 4173 --open
-
-preview: build ## Build and preview the production site locally
-	$(PNPM) preview --host localhost --port 4173 --open
 
 test: node_modules ## Run Vitest unit tests
 	$(PNPM) test
@@ -109,13 +110,13 @@ typecheck: node_modules ## Run TypeScript checks
 	$(PNPM) typecheck
 
 check-release: node_modules ## Validate the release artifact
-	$(PNPM) check-release
+	$(PNPM) check-release --es5-edition
 
 verify: node_modules ## Run unit tests, type checks, build, and release checks
 	$(PNPM) test
 	$(PNPM) typecheck
-	$(PNPM) build
-	$(PNPM) check-release
+	$(PNPM) build:es5
+	$(PNPM) check-release --es5-edition
 
 run: verify ## Alias for the complete local verification gate
 
@@ -131,8 +132,8 @@ NETLIFY_SITE ?= eclipse-survivors.netlify.app
 # skip_tests=1 drops only the unit tests (e.g. a pending manual art gate); typecheck, build and
 # check-release still run before publishing.
 NETLIFY_GATE := $(if $(filter 1,$(skip_tests)),typecheck build check-release,verify)
-deploy-netlify: $(NETLIFY_GATE) ## Verify, then deploy local dist/ to Netlify production; skip_tests=1
-	$(PNPM) --package=netlify-cli@27.19.0 dlx netlify deploy --prod --dir dist --site $(NETLIFY_SITE) --message "$$(git rev-parse --short HEAD)"
+deploy-netlify: $(NETLIFY_GATE) ## Verify, then deploy local dist-es5/ to Netlify production; skip_tests=1
+	$(PNPM) --package=netlify-cli@27.19.0 dlx netlify deploy --prod --dir dist-es5 --site $(NETLIFY_SITE) --message "$$(git rev-parse --short HEAD)"
 
 brand-icons: ## Regenerate all platform icons
 	uv run --no-project --with Pillow==11.1.0 python -c 'import runpy; from pathlib import Path; runpy.run_path("scripts/export-brand-assets.py")["render_install_icons"](Path("assets"))'

@@ -9,7 +9,7 @@ await page.route('**/*',r=>new URL(r.request().url()).origin===new URL(process.e
 await page.goto(process.env.DEV_URL || 'http://127.0.0.1:5188/');
 const results=await page.evaluate(async entries=>{
   const {createState,resetRun}=await import('/src/game/state.ts')
-  const {FACTION_VARIANT_RULES,createFactionRuntime,spawnFactionEnemy,damageFactionEnemy}=await import('/src/game/content/enemies/runtime.ts')
+  const {FACTION_VARIANT_RULES,createFactionRuntime,spawnFactionEnemy,damageFactionEnemy,tickFactionEnemies,factionPoseFrame}=await import('/src/game/content/enemies/runtime.ts')
   const {drawLiveFactionArt,loadProductionFactionArt,loadFactionVariantReviewArt}=await import('/src/game/render/es2/production-factions.ts')
   const {evolvedMonsterPortrait}=await import('/src/game/render/es2/evolved-monster-art.ts')
   const art=loadProductionFactionArt()
@@ -30,12 +30,28 @@ const results=await page.evaluate(async entries=>{
     p.drawImage(portrait,0,0);const a=p.getImageData(0,0,n,n).data;
     p.clearRect(0,0,n,n);p.drawImage(pair.variantBody,0,0,n,n,0,0,n,n);const b=p.getImageData(0,0,n,n).data;
     if(!a.every((v,i)=>v===b[i]))throw Error(id+' portrait not own actual move cell');
+    // Capture legal gameplay snapshots, not a forced Phantom phase. All ten
+    // actors must reach the sixth body cel through their real ability dispatch.
+    const natural=createFactionRuntime(), actor=spawnFactionEnemy(natural,base,100,0,{variant:id});
+    if(id==='ragebreaker')damageFactionEnemy(natural,actor,actor.max*.55,-100,0);
+    const snapshots=new Map;let releases=0;
+    const arena={runtime:natural,hero:{x:0,y:0},width:960,height:640,onHeroDamage:()=>true,onAttackRelease:()=>releases++};
+    for(let i=0;i<600&&snapshots.size<4;i++){
+      tickFactionEnemies(arena,1/60);
+      if(actor.state==='phase')throw Error(id+' entered an invalid forced special phase');
+      const cel=factionPoseFrame(actor,i/60);
+      if(cel>=2&&!snapshots.has(cel))snapshots.set(cel,{...actor});
+    }
+    if(!releases||![2,3,4,5].every(cel=>snapshots.has(cel)))throw Error(id+' lacks naturally reachable attack/special/recovery');
     const calls=[];
     for(let k=0;k<8;k++){
       const s=createState();resetRun(s);s.W=1500;s.H=canvas.height;s.worldClock=k===0?.23:0;
       const rt=createFactionRuntime(), e=spawnFactionEnemy(rt,base,92+k*187,ri*150+170,{variant:id});
       e.facingX=1;
-      if(k===2)e.state='windup';if(k===3)e.state='attack';if(k===4)e.state='recover';if(k===5)e.state='phase';
+      if(k>=2&&k<=5){
+        const snap=snapshots.get(k),dx=e.x-snap.x,dy=e.y-snap.y;
+        Object.assign(e,snap,{x:e.x,y:e.y,aimX:snap.aimX+dx,aimY:snap.aimY+dy});
+      }
       if(k===6)damageFactionEnemy(rt,e,1,e.x,e.y);
       if(k===7){damageFactionEnemy(rt,e,90000,e.x,e.y);e.deathVisual=e.deathVisualTotal*.32;}
       const original=ctx.drawImage.bind(ctx)
@@ -47,7 +63,7 @@ const results=await page.evaluate(async entries=>{
     const expected=[['body',0],['body',1],['body',2],['body',3],['body',4],['body',5],['actions',0],['actions',1]];
     if(JSON.stringify(calls)!==JSON.stringify(expected))throw Error(id+': '+JSON.stringify(calls))
     ctx.fillStyle='#deb97c';ctx.font='14px system-ui';ctx.fillText(id,10,ri*150+183)
-    log.push({id,draws:calls.length,portraitPixelsEqual:true});
+    log.push({id,draws:calls.length,portraitPixelsEqual:true,naturalAbilityDispatch:true,specialState:snapshots.get(5).state});
   }
   return log
 },Object.entries(version))

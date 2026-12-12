@@ -6,7 +6,7 @@
 
 # Eclipse Survivors
 
-**Version 1.0.0 — integrated game systems (release candidate).** All seven development branches now converge in this Vue 3 + TypeScript build. The active milestone introduces four selectable modes, persistent achievements and hero cosmetics, real skill evolutions, telegraphed multi-phase bosses, distinct biomes and world events, animated heroes, and interruption-safe audio.
+**Version 1.4.0 — ES5 edition (release candidate).** The expedition hall offers nine modes and three chapter routes. It includes ten original evolved enemies with matching Battle and Bestiary art, local progression, and interface cues that follow the sound settings.
 
 **A playable fantasy survival-action browser game.** Choose your hero, fight through waves of dangerous creatures, collect experience gems, and discover increasingly powerful skill combinations. Defeat monstrous bosses, brave changing weather, and survive in a richly illustrated fantasy world — directly in your browser.
 
@@ -66,7 +66,7 @@ The character selection screen shows the **current published version** in its bo
 
 **Play online:** [weskao.github.io/eclipse-survivors](https://weskao.github.io/eclipse-survivors/)
 
-**Run locally:** Requires Node.js 24 and pnpm. See [Development](#development) below. Opening `dist/index.html` straight from disk (`file://`) does not work, because browsers block module scripts there. Serve it with `pnpm preview` instead.
+**Run locally:** Requires Node.js 24 and pnpm. See [Development](#development) below. Opening the built HTML from disk (`file://`) does not work, because browsers block module scripts there. Use `make preview` instead.
 
 > Browsers require a user gesture before audio playback. Tap or click the selection screen to unlock its cinematic music; gameplay music begins when you press **Start Adventure**. Music and SFX have independent, remembered toggles.
 
@@ -111,8 +111,10 @@ Requirements: **Node.js 24** and **pnpm**. The pnpm version is pinned by the `pa
 To start playing locally with one command from the repository root:
 
 ```sh
-make dev             # installs dependencies when needed and opens the ES5 playtest in your browser
+make dev             # full ES5 edition, with normal unlocks and local saves
 make dev PORT=5174   # use a different preferred local port
+make dev-es5-qa       # optional unlocked playtest: disposable save and dossier preview
+make preview         # build and play the same artifact that ships
 make help            # see all available shortcuts
 ```
 
@@ -121,16 +123,26 @@ Vite prints the actual local URL (normally `http://localhost:5173/`) and keeps r
 
 ```bash
 pnpm install       # install dependencies (pnpm-lock.yaml is authoritative)
-pnpm dev           # local dev server
+pnpm dev:es5 --edition  # ES5 development server without auto-open
 pnpm test          # Vitest unit tests
 pnpm typecheck     # strict TypeScript check (vue-tsc)
-pnpm build         # static site in dist/
-pnpm preview       # serve dist/ locally to check the production build
+pnpm build:es5      # production ES5 site in dist-es5/
+pnpm preview:es5    # serve that artifact locally
 ```
 
-The build is a static multi-file site. Scripts, styles, art, and music are all bundled locally, with no CDN or third-party runtime dependency. Asset URLs are relative (`base: './'`), so `dist/` can be deployed under any sub-path, such as `https://<user>.github.io/eclipse-survivors/`.
+The build is a static multi-file site. Scripts, styles, art, and music are all bundled locally, with no CDN or third-party runtime dependency. Asset URLs are relative (`base: './'`), so `dist-es5/` can be deployed under any sub-path, such as `https://<user>.github.io/eclipse-survivors/`.
 
-The brand-asset export (`scripts/export-brand-assets.py`) serves `dist/`, so run `pnpm build` before it.
+The [Pages release workflow](.github/workflows/release.yml) builds and verifies
+`dist-es5/` on `main`, uploads that same directory, and checks the published
+bundle before creating the versioned release. Use the normal version/changelog
+bump for a release. Feature branch pushes do not publish Pages. The full
+edition does not require sign-in: saves stay in the browser for that site
+origin. Local development and the published site do not share saves; legacy
+wallet saves are not migrated or overwritten.
+
+The legacy artifact remains available for compatibility and tooling:
+`pnpm build` / `pnpm preview` use `dist/`. The brand-asset export
+(`scripts/export-brand-assets.py`) still uses that legacy output.
 
 ## Project Layout
 
@@ -174,8 +186,8 @@ The tracked `.env` sets `VITE_ES4_HALL=1` for every Vite mode on this ES4 featur
 pnpm dev             # ES4 preview
 make dev-unlocked    # actual ES4 purchase and combat, disposable V4 guest save
 make phone-unlocked  # same on LAN/mobile
-make build           # production build with ES4 preview
-VITE_ES4_HALL=0 make build # optional one-off legacy build
+pnpm build           # compatibility build with ES4 preview
+VITE_ES4_HALL=0 pnpm build # optional legacy build without ES4 Hall
 ```
 
 The ES4 flag does not grant unlocked mode on its own. A normal enabled build shows a read-only preview until release approval; unlocked DEV ES4 uses in-memory saves and disables the cloud-wallet adapter even with the emulator. Switching off does not delete or downgrade saved data. The centralized policy in `src/game/content/meta/hall-feature.ts` is the only place that reads the flag; remove the temporary switch after full production approval and migration safety verification.

@@ -255,8 +255,12 @@ export function drawLiveFactionArt(
     const source = actionSource ?? pinnedFallback?.image ?? review?.image ?? (masterReady && master ? master : ready(body,6) ? body : undefined)
     if (!source) continue
     if (enemy.variant && firstAppearance === undefined) variantAppearance.set(enemy, useVariant)
+    // A hit-stop snapshot may contain an evolved special cel. Do not apply it
+    // to an original-art fallback or the reduced-motion presentation.
+    const heldFrame = !reducedMotion && enemy.visualHold && enemy.visualFrame !== undefined &&
+      (useVariant || enemy.visualFrame !== 5 || !enemy.variant) ? enemy.visualFrame : undefined
     const frame = actionSource ? (land ? 1 : 0) : dying ? 4 : review?.frames === 7 && (enemy.hitTime ?? 0) > .09 ? 6
-      : !reducedMotion && enemy.visualHold && enemy.visualFrame !== undefined ? enemy.visualFrame : factionPoseFrame(enemy, reducedMotion ? 0 : state.worldClock)
+      : heldFrame ?? factionPoseFrame(enemy, reducedMotion ? 0 : state.worldClock, useVariant && !reducedMotion)
     const h = size // Preserve square source-cell proportions and the existing feet anchor.
     ctx.save()
     ctx.translate(x, y)

@@ -14,10 +14,11 @@ describe('Makefile development and release shortcuts', () => {
     expect(make('test-unlocked')).toContain('VITE_ES2_UNLOCKED=1')
   })
 
-  it('opens the unlocked ES5 playtest and its dossier preview from make dev and the default goal', () => {
+  it('opens the formal ES5 edition by default and keeps the unlocked archive opt-in', () => {
     const command = make('dev', 'PORT=5174', 'PNPM=preview-pnpm')
-    expect(command).toContain('VITE_ES5_ARCHIVE_PREVIEW=1 preview-pnpm dev:es5 --host localhost --port 5174 --bypass-lock --open')
-    expect(command).not.toMatch(/emulators:exec|VITE_ES2_FIREBASE_EMULATOR=1/)
+    expect(command).toContain('preview-pnpm dev:es5 --edition --host localhost --port 5174 --bypass-lock --open')
+    expect(command).not.toMatch(/emulators:exec|VITE_ES2_FIREBASE_EMULATOR=1|VITE_ES5_ARCHIVE_PREVIEW|VITE_ES2_UNLOCKED/)
+    expect(make('dev-es5-qa', 'PORT=5174')).toContain('VITE_ES5_ARCHIVE_PREVIEW=1 pnpm dev:es5 --host localhost --port 5174 --bypass-lock --open')
     expect(make('PORT=5174', 'PNPM=preview-pnpm')).toBe(command)
     for (const target of ['dev-unlocked', 'build', 'deploy']) {
       expect(make(target)).not.toMatch(/dev:es5|VITE_ES5_INTEGRATED/)
@@ -81,9 +82,18 @@ describe('Makefile development and release shortcuts', () => {
     const targets = makefile
       .match(/ifdef embers\n([^:\n]+): export VITE_ES2_EMBERS := \$\(embers\)\nendif/)?.[1]
       ?.split(/\s+/).sort()
-    expect(targets).toEqual(['dev', 'dev-pixi', 'dev-rig', 'dev-unlocked', 'phone', 'phone-rig', 'phone-unlocked'])
+    expect(targets).toEqual(['dev-es5-qa', 'dev-pixi', 'dev-rig', 'dev-unlocked', 'phone', 'phone-rig', 'phone-unlocked'])
     const config = readFileSync(resolve(cwd, 'vite.config.ts'), 'utf8')
-    expect(config).toMatch(/command === 'serve' && raw !== undefined/)
+    expect(config).toMatch(/command === 'serve' && raw !== undefined && process.env.VITE_ES5_EDITION !== '1'/)
+    expect(config).toContain('node_modules/.vite-es5-edition')
+    expect(config).toContain('node_modules/.vite-es5-qa')
+  })
+
+  it('builds, previews and verifies the same ES5 artifact used by release', () => {
+    expect(make('build')).toContain('pnpm build:es5')
+    expect(make('preview')).toContain('pnpm preview:es5')
+    expect(make('check-release')).toContain('pnpm check-release --es5-edition')
+    expect(make('verify')).toMatch(/pnpm build:es5[\s\S]*pnpm check-release --es5-edition/)
   })
 
   it('dispatches the existing locked main-branch Pages release workflow', () => {
@@ -94,11 +104,11 @@ describe('Makefile development and release shortcuts', () => {
   it('deploys the local build to Netlify behind the gate; skip_tests=1 skips only unit tests', () => {
     const full = make('deploy-netlify')
     expect(full).toContain('pnpm test')
-    expect(full).toContain('netlify deploy --prod --dir dist')
+    expect(full).toContain('netlify deploy --prod --dir dist-es5')
     expect(full).not.toContain('VITE_ES2_UNLOCKED')
     const skipped = make('deploy-netlify', 'skip_tests=1')
     expect(skipped).not.toContain('pnpm test')
-    for (const step of ['pnpm typecheck', 'pnpm build', 'pnpm check-release']) {
+    for (const step of ['pnpm typecheck', 'pnpm build:es5', 'pnpm check-release --es5-edition']) {
       expect(skipped.indexOf(step)).toBeGreaterThan(-1)
       expect(skipped.indexOf(step)).toBeLessThan(skipped.indexOf('netlify deploy'))
     }

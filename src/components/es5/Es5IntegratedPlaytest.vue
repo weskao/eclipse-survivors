@@ -64,6 +64,16 @@ const displayedGroups = modeGroups.map(group => ({ ...group, cards: modes.filter
 const chapterSigils: Record<CampaignRouteId, RunModeId> = {
   'seraph-standard': 'standard', 'shattered-heaven': 'boss-rush', 'total-eclipse': 'endless-eclipse',
 }
+type ModeFilter = 'all' | 'campaign' | 'challenges' | 'practice'
+const modeFilter = shallowRef<ModeFilter>('all')
+const filters: readonly { id: ModeFilter; title: Copy }[] = [
+  { id: 'all', title: ['全部模式', 'All Modes'] },
+  { id: 'campaign', title: ['章節戰役', 'Campaign'] },
+  { id: 'challenges', title: ['遠征挑戰', 'Challenges'] },
+  { id: 'practice', title: ['訓練演習', 'Training'] },
+]
+const visibleGroups = computed(() => displayedGroups.filter(group => modeFilter.value === 'all' || modeFilter.value === group.id))
+const selectedRoute = shallowRef<{ title: Copy; description: Copy; selector: string; configurable?: boolean } | null>(null)
 const pickerOpen = shallowRef(false)
 const apexActive = shallowRef(false)
 const masteryActive = shallowRef(false)
@@ -85,6 +95,17 @@ function togglePicker(open: boolean) {
   pickerOpen.value = open
   error.value = false
 }
+async function restoreRouteFocus() {
+  await nextTick()
+  // The dialog restores its initial focus on its own next tick. Restore the route after it.
+  await nextTick()
+  if (selectedRoute.value) document.querySelector<HTMLButtonElement>(selectedRoute.value.selector)?.focus()
+}
+function chooseFilter(id: ModeFilter) {
+  if (modeFilter.value === id) return
+  modeFilter.value = id
+  feedback('tab')
+}
 async function enter(next: Engine) {
   if (lobby && lobby.ui.heroId !== next.ui.heroId) next.selectHero(lobby.ui.heroId, false)
   feedback('confirm')
@@ -99,6 +120,10 @@ async function launchCampaign(id: CampaignRouteId) {
   try {
     const next = await openIntegratedCampaign(id, audio)
     if (!next) { error.value = true; feedback('deny'); return }
+    const route = CAMPAIGN_ROUTES.find(route => route.id === id)!
+    selectedRoute.value = { title: [`第 ${route.number} 章 · ${route.label}`, `Chapter ${route.number} · ${route.english}`],
+      description: ['完成章節可推進戰役進度。', 'Complete this chapter to advance your campaign.'],
+      selector: `[data-es5-campaign-chapter="${id}"]` }
     await enter(next)
   } catch { error.value = true; feedback('deny') }
   finally { campaignOpening.value = false }
@@ -106,6 +131,10 @@ async function launchCampaign(id: CampaignRouteId) {
 const showReturn = computed(() => engine.value?.ui.mode === 'menu' || engine.value?.ui.mode === 'result')
 async function open(id: IntegratedPlaytestId) {
   if (engine.value || apexActive.value || masteryActive.value || campaignOpening.value) return
+  if (id !== 'expedition') {
+    const option = modes.find(option => option.id === id)!
+    selectedRoute.value = { title: option.title, description: option.description, configurable: ['evolved-enemies', 'difficulty', 'hero-trials', 'build-lab', 'endgame'].includes(id), selector: `[data-es5-integrated-mode="${id}"]` }
+  }
   if (id === 'apex') { apexActive.value = true; togglePicker(false); feedback('inspect'); return }
   if (id === 'mastery-d3') { masteryActive.value = true; togglePicker(false); feedback('inspect'); return }
   try {
@@ -134,11 +163,16 @@ async function returnToMenu(reopen = false, audible = true) {
   if (audible) feedback('back')
   masteryActive.value = false
   apexActive.value = false
+  if (engine.value && lobby && lobby.ui.heroId !== engine.value.ui.heroId)
+    lobby.selectHero(engine.value.ui.heroId, false)
   engine.value = null
   togglePicker(false)
   void refreshCampaign()
   await nextTick()
-  if (reopen) togglePicker(true)
+  if (reopen) {
+    togglePicker(true)
+    await restoreRouteFocus()
+  }
   else lobbyAction.value?.focus({ preventScroll: true })
 }
 </script>
@@ -151,7 +185,8 @@ async function returnToMenu(reopen = false, audible = true) {
       <button ref="lobby-action" class="es2-secondary es5-lobby-action" type="button" aria-haspopup="dialog"
         :aria-expanded="pickerOpen" data-es5-open-modes data-es2-audio-on-click data-ui-sfx="es5-gate" @click="togglePicker(true)">
         <Es2ModeSigil mode="endless-eclipse" />
-        <strong>{{ t('ES5 遠征與試煉') }}</strong>
+        <span class="es5-card-copy"><strong>{{ t('ES5 遠征與試煉') }}</strong>
+          <small>{{ local(['章節戰役 · 進化魔物 · 訓練演習', 'Campaign · Evolved Enemies · Training']) }}</small></span>
         <span class="es5-card-arrow" aria-hidden="true">›</span>
       </button>
       <Es2Dialog :active="pickerOpen" :title="t('ES5 遠征與試煉')" :cancel-blocked="campaignOpening"
@@ -159,7 +194,13 @@ async function returnToMenu(reopen = false, audible = true) {
         mode-theme="endless-eclipse" wide body-focusable @cancel="togglePicker(false)">
         <template #title-leading><Es2ModeSigil mode="endless-eclipse" /></template>
         <div class="es5-mode-picker" data-es5-integrated-menu>
-          <section class="es5-mode-section es5-mode-section--campaign" aria-labelledby="es5-campaign-heading"
+          <div class="es5-mode-filters" role="group" :aria-label="local(['篩選遠征類型', 'Filter expedition types'])">
+            <button v-for="filter in filters" :key="filter.id" type="button" :data-es5-mode-filter="filter.id"
+              :aria-pressed="modeFilter === filter.id" :disabled="campaignOpening" data-ui-sfx="managed"
+              @click="chooseFilter(filter.id)">{{ local(filter.title) }}</button>
+          </div>
+          <p class="es5-picker-hint">{{ local(['先選擇模式，再確認英雄與遠征設定後出發。', 'Choose a mode, then confirm your hero and expedition settings.']) }}</p>
+          <section v-if="modeFilter === 'all' || modeFilter === 'campaign'" class="es5-mode-section es5-mode-section--campaign" aria-labelledby="es5-campaign-heading"
             data-es5-campaign :aria-busy="!campaignReady || campaignOpening">
             <header class="es5-section-heading">
               <h3 id="es5-campaign-heading">{{ t('章節戰役') }}</h3>
@@ -181,7 +222,7 @@ async function returnToMenu(reopen = false, audible = true) {
               </button>
             </div>
           </section>
-          <section v-for="group in displayedGroups" :key="group.id" class="es5-mode-section"
+          <section v-for="group in visibleGroups" :key="group.id" class="es5-mode-section"
             :aria-labelledby="`es5-mode-heading-${group.id}`" :data-es5-mode-group="group.id">
             <header class="es5-section-heading">
               <h3 :id="`es5-mode-heading-${group.id}`">{{ local(group.title) }}</h3>
@@ -205,8 +246,20 @@ async function returnToMenu(reopen = false, audible = true) {
       </Es2Dialog>
     </template>
     <template v-if="engine" #preview-return>
-      <button ref="game-heading" class="es2-secondary es5-integrated-return" type="button"
-        data-es5-integrated-return data-es2-audio-on-click data-ui-sfx="managed" @click="returnToMenu()">{{ t('返回英雄選擇') }}</button>
+      <div class="es5-route-navigation">
+        <div v-if="selectedRoute" class="es5-current-route" data-es5-current-route>
+          <small>{{ local(['ES5 玩法路線', 'ES5 Route']) }}</small>
+          <strong>{{ local(selectedRoute.title) }}</strong>
+          <span>{{ local(selectedRoute.description) }}</span>
+          <span v-if="selectedRoute.configurable" class="es5-route-hint" data-es5-route-hint>{{ local(['下方「目前遠征」設定時間與規則；此處切換 ES5 玩法。', 'Use Current Expedition below for duration and rules; change your ES5 route here.']) }}</span>
+        </div>
+        <div class="es5-route-actions">
+          <button ref="game-heading" class="es2-secondary es5-integrated-return" type="button"
+            data-es5-change-mode data-es2-audio-on-click data-ui-sfx="managed" @click="returnToMenu(true)">{{ local(['切換 ES5 模式', 'Change ES5 Mode']) }}</button>
+          <button class="es2-secondary es5-integrated-return" type="button"
+            data-es5-integrated-return data-es2-audio-on-click data-ui-sfx="managed" @click="returnToMenu()">{{ local(['返回首頁', 'Back to Home']) }}</button>
+        </div>
+      </div>
     </template>
   </App>
 </template>
@@ -220,6 +273,18 @@ async function returnToMenu(reopen = false, audible = true) {
 .es5-lobby-action > .es2-mode-sigil { width: clamp(1.6rem, 4vw, 2rem); }
 .es5-lobby-action > .es5-card-arrow { margin-inline-start: auto; }
 .es5-mode-picker { display: grid; gap: clamp(.7rem, 2vw, 1.05rem); min-inline-size: 0; padding: .2rem; }
+.es5-mode-filters { display: flex; flex-wrap: wrap; gap: .4rem; position: sticky; top: -.2rem; z-index: 1; background: #172030f5; padding: .4rem; border: 1px solid #83749a66; border-radius: .5rem; }
+.es5-mode-filters button { flex: 1 1 7rem; min-block-size: 44px; border: 1px solid #8e809755; border-radius: .3rem; background: #1b2637; color: #e0dbe8; font: inherit; padding: .4rem .6rem; cursor: pointer; }
+.es5-mode-filters button[aria-pressed="true"] { border-color: #e5c48e; background: #46384e; color: #ffe6b5; }
+.es5-mode-filters button:focus-visible { outline: 2px solid #f5e2ad; outline-offset: 2px; }
+.es5-picker-hint { margin: 0; color: #d9d5e1; font-size: .85rem; line-height: 1.4; }
+.es5-route-navigation { display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center; justify-content: space-between; padding: .6rem .8rem; border: 1px solid #ba9c7366; border-radius: .4rem; background: linear-gradient(120deg,#302c3f,#151e2e); }
+.es5-current-route { display: grid; gap: .2rem; min-inline-size: 0; flex: 1 1 15rem; color: #e0dbe8; }
+.es5-current-route small { color: #c9b993; }
+.es5-current-route strong { color: #f4dfb4; }
+.es5-current-route span { font-size: .85rem; line-height: 1.4; overflow-wrap: anywhere; }
+.es5-current-route .es5-route-hint { color: #bfc8d6; font-size: .78rem; }
+.es5-route-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .es5-mode-section {
   display: grid; gap: .65rem; min-inline-size: 0; padding: clamp(.55rem, 1.65vw, 1rem);
   border: 1px solid #5e62748a; border-radius: .3rem .9rem .3rem .9rem;

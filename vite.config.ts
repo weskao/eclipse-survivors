@@ -35,14 +35,14 @@ const copyRootStatics = (): Plugin => {
   }
 }
 
-// `make dev embers=N`: rewrite the guest v3 save's wallet before the app boots. Dev server only,
+// Legacy DEV `embers=N`: rewrite the guest v3 save's wallet before the app boots. Dev server only,
 // so no build ever contains it. Unlocked playtests use a memory save (see dev-unlocked.ts) instead.
 // Signed-in accounts keep their cloud wallet; this only targets the guest save.
 const devEmbers = (): Plugin => {
   const raw = process.env.VITE_ES2_EMBERS
   return {
     name: 'dev-embers',
-    apply: (_, { command }) => command === 'serve' && raw !== undefined,
+    apply: (_, { command }) => command === 'serve' && raw !== undefined && process.env.VITE_ES5_EDITION !== '1',
     configResolved() {
       if (!/^\d+$/.test(raw!) || !Number.isSafeInteger(Number(raw)))
         throw new Error(`embers=${raw} must be a non-negative integer up to ${Number.MAX_SAFE_INTEGER}`)
@@ -113,6 +113,10 @@ const emitHallImageCache = (): Plugin => ({
 
 export default defineConfig({
   base: './',
+  // A formal server and unlocked QA can run side by side without replacing
+  // each other's optimized dependency graph.
+  cacheDir: process.env.VITE_ES5_EDITION === '1' ? 'node_modules/.vite-es5-edition'
+    : process.env.VITE_ES5_INTEGRATED === '1' ? 'node_modules/.vite-es5-qa' : undefined,
   plugins: [vue(), copyRootStatics(), devEmbers(), canvasEvidence(), emitHallImageCache()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   build: { assetsInlineLimit: 0 },

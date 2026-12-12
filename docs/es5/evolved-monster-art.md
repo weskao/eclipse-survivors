@@ -1,12 +1,10 @@
 # ES5 non-boss art integration
 
 Scope: ten existing D2 evolved enemies, never chapter or legacy bosses.
-Keep the six original movement, anticipation, attack, recovery and special
-cels from each exact manifest in `batch-05` or `stage-05-review`.
-Add a unique warning/skill mark, a separately decoded portrait from the exact
-first Battle cel, and two newly drawn hit/grounded-defeat poses per identity.
-No other creature is used as an evolved warning, standalone portrait or
-additional action source. Original faction art and mechanics are unchanged.
+Each ES5 identity has its own six living cels (two movement cels,
+anticipation, attack, recovery and special), recoil and grounded defeat cels,
+a dedicated warning/skill mark, and a matching one-cel Bestiary portrait.
+Original faction art and combat mechanics are unchanged.
 
 | Identity | Dedicated ability mark | Added action art |
 |---|---|---|
@@ -54,12 +52,17 @@ chapter bosses and the existing dedicated skill badges are not replaced.
 
 Use `scripts/es5-evolved-motion-browser.mjs` against a localhost ES5 DEV launch
 to verify that the real Canvas renderer selects each of the eight new cels and
-matches its Bestiary portrait. This is a controlled state-coverage test, not an
-assertion that all eight states were encountered in an ordinary run.
+matches its Bestiary portrait. The special cel is selected from the
+existing ability follow-through or the latter half of Phantom Hunter's
+dash. The test advances real enemy AI to those windows, but enemy placement
+is controlled. The release smoke additionally uses the ordinary D2 route
+and confirms that a naturally spawned variant draws its new movement,
+wind-up, attack and special cels from the published artifact.
 
-The release check admits the exact bytes for the explicit local ES5 build
-only. Their presence does not change the default public build, authorize
-deployment, or alter the existing campaign unlock rules. The D2 route
+The release check admits the exact bytes in the production ES5 artifact used
+by the regular Pages release on main. The legacy compatibility build still
+excludes these bytes. The feature branch does not deploy or alter campaign
+unlock rules. The D2 route
 remains the intended way to fight all ten and record them in the Bestiary.
 
 Generated action sheets were inspected and cropped without upscaling; the
@@ -74,20 +77,16 @@ acceptance are distinct; the action art does not carry over ES4 approvals.
 
 ## Bestiary identity review (2026-12-12)
 
-The existing ten ES5 portraits were checked against the original manifest
-and their own first Battle cells. They already depict ten distinct evolved
-identities; generating replacements would unnecessarily diverge from their
-in-game appearances. Original creatures still belong in the encyclopedia,
-but are no longer mixed ahead of the ES5 variants in the ES5 edition or its
-integrated developer launcher. The first collection is now **ES5 Evolved**,
-followed by **Original Creatures** and **Bosses**, with independent counts.
+The ten revised ES5 portraits come from their own first Battle cels.
+The first collection is **ES5 Evolved**, followed by **Original Creatures**
+and **Bosses**, with independent counts.
 
-`make dev` is the unlocked, read-only archive preview: it shows the ten
-ES5 portraits without manufacturing defeats. `make preview-es5` is the
-standalone edition: a fresh profile retains undiscovered silhouettes and
-only records real settled discoveries. The collection caption explains the
-D2 evolved-enemy route. Each discovered grid card and its dossier share the
-same exact portrait; a reused portrait component cannot keep the prior
+`make dev` and `make preview` run the formal edition: a fresh profile retains
+undiscovered silhouettes and only records real settled discoveries.
+`make dev-es5-qa` is the separate unlocked, read-only archive preview: it shows
+the ten ES5 portraits without manufacturing defeats. The collection caption
+explains the D2 evolved-enemy route. Each discovered grid card and its dossier
+share the same portrait; a reused portrait component cannot keep the prior
 monster's image after its identity changes.
 
 Regression evidence: three new cases failed before the change (two ES5

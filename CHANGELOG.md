@@ -1,3 +1,17 @@
+## [1.4.0] - 2026-12-12
+
+### Features
+
+- Play the full ES5 edition from the home screen: campaign, evolved enemies, difficulty progression, mastery, endgame, Apex, hero trials and battle training. Real chapter unlocks and local saves remain in effect.
+- Browse expedition modes by category, see the chosen route before starting, and switch routes without losing the selected hero.
+- Fight ten original evolved enemies with distinct movement, attack, special, recoil and defeat art. The Bestiary uses the matching portraits and records real discoveries.
+- Hear original menu and combat cues that respect the sound settings.
+
+### Distribution
+
+- `make dev` starts the formal edition. `make dev-es5-qa` keeps the unlocked, disposable playtest separate.
+- GitHub Pages publishes the same guarded ES5 artifact as `make preview`, after a real browser check of the D2 route. The edition stores saves in the browser; it does not migrate or overwrite legacy wallet data.
+
 ## [1.3.2] - 2026-11-29
 
 ### 🐛 Bug Fixes

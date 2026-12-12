@@ -4,30 +4,28 @@ Snapshot: 2026-11-28, ES4 HEAD `e561550c3473d175661d5c7d4552020c830a282f`. Docum
 
 Current [integrated local playtest and campaign candidate evidence](evidence/integrated-campaign-local.md) records implementation without changing any public release gates.
 
-## Play ES5 locally
+## Play and release ES5
 
 On `feature/es5-integrated`:
 
 ```sh
-make dev
-# Start the standalone edition with its separate local progression:
-pnpm dev:es5 --edition --open
-# Produce and serve the standalone build without changing the default build:
-make build-es5
-pnpm preview:es5
-node scripts/check-release.mjs --es5-edition
+make dev           # full ES5 edition with real local progression
+make dev-es5-qa    # unlocked playtest with test Embers and dossier preview
+make preview       # compile and serve the production ES5 artifact
+make verify        # tests, types, build and release asset guard
 ```
 
-`make dev` opens the unlocked playtest. Adventurer Hall uses test Embers
-for permanent skill purchases and attunements during the session, and the
-Monster Encyclopedia displays all ES5 dossiers.
-
-The expedition lobby exposes the campaign, difficulty progression, evolved
+The expedition lobby exposes campaign, difficulty progression, evolved
 enemies, mastery, hero trials, build training, endgame, Apex and Chapter III/IV
-rehearsals. Campaign chapters still unlock from valid victories. Rehearsals
-remain separate from campaign progress. The standalone edition uses its own
-local save scope. The default build still excludes ES5-only assets and entry
-points.
+rehearsals. Campaign chapters still unlock from valid victories; rehearsals do
+not count toward campaign progress. The production edition uses browser-local
+progression and does not require a cloud account. Saves are scoped by browser
+origin and do not replace existing wallet saves.
+
+The regular `main` Pages release publishes the checked `dist-es5/` output
+after the normal version bump and changelog entry. Feature branches only verify;
+they do not publish. Legacy tooling can still use explicit `pnpm build`
+(`dist/`), which excludes ES5-only content.
 
 The ten evolved enemies use their own original six-pose movement and attack
 art in the D2 evolved-enemy expedition. Their individually drawn warning marks
@@ -56,4 +54,4 @@ Read in order:
 - [Wave 08 QA](../superpowers/plans/2026-11-28-es5-wave-08-release-readiness.md)
 - [TODO insert candidate](TODO-es5-proposed.md) — do not overwrite existing TODO.md.
 
-This planning package is stored in the repository; [root TODO.md](../../TODO.md) is the authoritative work tracker. The candidate TODO file is retained for provenance, not a second live tracker. This bundle does not include game code or assets. Each future Stage branch requires accepted develop and authorization per ES4 scope; no umbrella branch required. `make verify` and CI only during implementation; no simulated results are claimed here.
+This planning package is stored in the repository; [root TODO.md](../../TODO.md) is the authoritative work tracker. The candidate TODO file is retained for provenance, not a second live tracker. The links above include historical planning documents; they do not activate or publish the current implementation.

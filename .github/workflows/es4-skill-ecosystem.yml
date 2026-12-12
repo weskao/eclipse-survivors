@@ -57,6 +57,12 @@ jobs:
         if: success() || failure()
       - run: pnpm check-release
         if: success() || failure()
+      - name: Verify the ES5 publication artifact without deployment
+        if: github.ref == 'refs/heads/feature/es5-integrated'
+        run: |
+          pnpm build:es5
+          pnpm check-release --es5-edition
+
 
   hall-browser:
     strategy:

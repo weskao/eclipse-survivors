@@ -26,6 +26,19 @@ describe('release metadata', () => {
     expect(workflow).toMatch(/needs:\s*deploy/)
     expect(workflow).toContain('gh release create')
   })
+  it('publishes only the exact checked ES5 artifact from main, including on manual dispatch', () => {
+    const workflow = read('.github/workflows/release.yml')
+    const deploy = workflow.split(/^  release:$/m)[0] ?? ''
+    expect(deploy).toContain("if: github.ref == 'refs/heads/main'")
+    expect(deploy).toContain('run: pnpm build:es5')
+    expect(deploy).toContain('run: pnpm check-release --es5-edition')
+    expect(deploy).toContain('path: dist-es5')
+    expect(deploy).toContain('dist-es5/.nojekyll')
+    expect(deploy.indexOf('node scripts/es5-release-browser.mjs')).toBeGreaterThan(deploy.indexOf('run: pnpm check-release --es5-edition'))
+    expect(deploy.indexOf('node scripts/es5-release-browser.mjs')).toBeLessThan(deploy.indexOf('uses: actions/upload-pages-artifact'))
+    expect(deploy).toContain('cmp -s')
+    expect(deploy).not.toContain('VITE_ES2_FIREBASE_CONFIG')
+  })
   it('merges the released main commit back into develop and stops on conflicts', () => {
     const job = read('.github/workflows/release.yml').split(/^  sync-develop:$/m)[1] ?? ''
     expect(job).toMatch(/needs:\s*release/)
