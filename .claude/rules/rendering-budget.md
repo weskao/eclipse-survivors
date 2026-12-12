@@ -50,3 +50,11 @@ in the foreground. Trim transparent cache margins without reducing visible densi
 To compare published builds reproducibly, serve each ES5 artifact separately and run
 `BASELINE_URL=… EDITION_URL=… node scripts/es5-terrain-browser-perf.mjs`; the
 reported counts are Canvas API submissions, not GPU calls or physical-device FPS.
+
+Approach animation is optional material feedback, not a danger indicator: select at most
+one visible forward-blocking obstacle using the unchanged circle/hero radius, run one
+short eased sweep per approach with a global retrigger bound, and give actual contact
+priority. Keep its lifecycle renderer-owned and driven by the simulation clock; never
+allocate per-obstacle timers/textures or unbatch terrain. Reduced Motion and Reduced
+Flashing use a static edge; paused/menu frames draw no decorative sweep. Test nearest
+selection, non-intersecting paths, pause, retrigger bounds and policy wiring.

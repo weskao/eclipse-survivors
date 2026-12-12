@@ -1,3 +1,4 @@
+import { obstacleApproachDistance, paintObstacleGlint, updateObstacleGlint, type ObstacleGlint } from './obstacle-glint'
 import { appendObstacleRim, obstacleContactAngle, obstacleTheme, paintObstacleBase, paintObstacleContact, strokeObstacleRims } from './obstacle-visual'
 import { paintGroundTiles } from './terrain-pattern'
 import { t } from '../../i18n'
@@ -28,7 +29,7 @@ const AMBIENT_SAMPLES = Array.from({ length: 37 }, (_, i) => [hash(i, 7), hash(i
 // retaining canvases or unlimited color/radius variants.
 const glowGradients = new WeakMap<Ctx2D, Map<string, CanvasGradient>>()
 
-export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: Props, biomes: BiomeArt[], ox: number, oy: number, world?: WorldRuntimeImages, obstacleBases?: readonly HTMLCanvasElement[]): void {
+export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: Props, biomes: BiomeArt[], ox: number, oy: number, world?: WorldRuntimeImages, obstacleBases?: readonly HTMLCanvasElement[], glint?: ObstacleGlint, quiet = false): void {
   const { W, H } = s
   const biome = biomes[s.currentScene] ?? biomes[0]!
   const biomeId = BIOME_IDS[s.currentScene]
@@ -69,6 +70,7 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
   const hero = s.mode === 'play' ? s.hero : undefined
   const resetDecorAlpha = ctx.globalAlpha !== 1
   let hasRims = false
+  let approachGap = Infinity, approachX = 0, approachY = 0, approachRadius = 0
   let contactX = 0, contactY = 0, contactRadius = 0, contactAngle: number | undefined
   for (const o of nearbyObstacles(s.currentScene, centerX, centerY, extent)) {
     const x = o.x + ox
@@ -89,6 +91,10 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
     else ctx.drawImage(biome.landmark, x - 72, y - 156, 144, 176)
     if (!hasRims) { ctx.beginPath(); hasRims = true }
     appendObstacleRim(ctx, x, y, o.r)
+    if (hero && glint) {
+      const gap = obstacleApproachDistance(o, hero)
+      if (gap < approachGap) { approachGap = gap; approachX = o.x; approachY = o.y; approachRadius = o.r }
+    }
     // Obstacle circles plus the hero radius cannot overlap in the current grid.
     // Keep just the first actual contact, without allocating a result per sprite.
     if (hero && contactAngle === undefined) {
@@ -97,6 +103,11 @@ export function paintEnvironment(ctx: Ctx2D, s: GameState, art: Artwork, props: 
     }
   }
   if (hasRims) strokeObstacleRims(ctx, theme)
+  if (hero && glint) {
+    // Contact always wins; pause/menu never advance or draw decorative feedback.
+    updateObstacleGlint(glint, approachX, approachY, contactAngle === undefined ? approachRadius : 0, theme, s.worldClock)
+    if (contactAngle === undefined) paintObstacleGlint(ctx, glint, ox, oy, hero, s.worldClock, quiet)
+  }
   if (contactAngle !== undefined) paintObstacleContact(ctx, contactX, contactY, contactRadius, contactAngle)
 }
 

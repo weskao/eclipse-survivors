@@ -1,3 +1,4 @@
+import { createObstacleGlint, type ObstacleGlint } from './obstacle-glint'
 import { drawChapterBossBody, drawChapterBossWarning, drawChapterBossWarningLabel, type ChapterBattlePresentation } from '../content/chapters/battle-presentation'
 import type { createHeroTerminalPresentation } from './es4-hero-terminal-presentation'
 import { atmosphereRequested, paintBattleWeather } from './pixi-vfx/atmosphere'
@@ -121,6 +122,7 @@ export interface RenderAssets {
   heroHpBarEnabled: () => boolean
   heroXpBarEnabled: () => boolean
   obstacleBases: HTMLCanvasElement[]
+  obstacleGlint: ObstacleGlint
   biomes: BiomeArt[]
   depthOrder: (Hero | Mob)[]
   heroAttackArt?: HeroAttackSprites
@@ -157,6 +159,7 @@ export function createRenderAssets(art: Artwork, makeCanvas: MakeCanvas = domCan
     ...(import.meta.env.DEV && typeof window !== 'undefined' ? { pixiSceneQa: atmosphereRequested(true, window.location.search) } : {}),
     biomes: buildBiomeArt(makeCanvas),
     obstacleBases: buildObstacleBases(makeCanvas),
+    obstacleGlint: createObstacleGlint(),
     heroAttackArt: sharedHeroAttackArt(),
     magicGlow: buildMagicGlow(makeCanvas),
     gems: buildGemSprites(makeCanvas),
@@ -222,7 +225,7 @@ export function drawFrame(ctx: Ctx2D, s: GameState, dpr: number, assets: RenderA
       oy += Math.cos(s.worldClock * 17) * nudge * .55
     }
   }
-  paintEnvironment(ctx, s, assets.art, assets.props, assets.biomes, ox, oy, assets.productionWorld, assets.obstacleBases)
+  paintEnvironment(ctx, s, assets.art, assets.props, assets.biomes, ox, oy, assets.productionWorld, assets.obstacleBases, assets.obstacleGlint, reduced || !!policy?.reduceFlashing)
   const scene = currentSceneInfo(s)
   const cached = assets.weatherCache
   if (!cached || cached.ctx !== ctx || cached.width !== W || cached.height !== H || cached.weather !== scene.weather) {
