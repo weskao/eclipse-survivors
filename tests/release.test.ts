@@ -23,13 +23,16 @@ describe('release metadata', () => {
     expect(workflow).not.toMatch(/^\s+workflow_run:\s*$/m)
     expect(workflow).toContain('Wait for Pages artifact indexing')
     expect(workflow).toContain('actions: read')
-    expect(workflow).toMatch(/needs:\s*deploy/)
+    expect(workflow).toMatch(/needs:\s*deploy\n\s+if: inputs\.publish_release/)
+    expect(workflow).toMatch(/options: \[vercel, github-pages, netlify\]\n\s+default: vercel/)
+    expect(workflow).not.toMatch(/^  push:/m)
+    expect(workflow).toContain("github.ref == 'refs/heads/main'")
+    expect(workflow).toContain('vercel@68 deploy --prebuilt --prod')
     expect(workflow).toContain('gh release create')
   })
   it('merges the released main commit back into develop and stops on conflicts', () => {
     const job = read('.github/workflows/release.yml').split(/^  sync-develop:$/m)[1] ?? ''
     expect(job).toMatch(/needs:\s*release/)
-    expect(job).toContain("if: github.event_name == 'push'")
     expect(job).toContain('contents: write')
     expect(job).toMatch(/git merge --no-ff .*"\$GITHUB_SHA"/)
     expect(job).toContain('git merge --abort')

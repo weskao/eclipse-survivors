@@ -151,7 +151,7 @@ assets/screenshots/                Screenshots captured from actual gameplay
 tests/                             Python brand-asset tests + Vitest release checks; other suites beside their source
 scripts/export-brand-assets.py     Generate raster assets and capture screenshots (needs dist/)
 .github/workflows/brand-assets.yml Artwork generation workflow
-.github/workflows/release.yml      Verification and GitHub Pages publishing
+.github/workflows/release.yml      Verification and production publishing
 CHANGELOG.md                       Player-facing changes
 docs/release-process.md            Publishing and version guidelines
 ```

@@ -1,18 +1,27 @@
 name: Verify and publish Eclipse Survivors
 
-# Main pushes are verified and deployed; only a successful deployment may publish a versioned Release.
+# Publish the chosen platform from main. Versioned releases require a successful deployment.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Production hosting platform'
+        type: choice
+        options: [vercel, github-pages, netlify]
+        default: vercel
+      publish_release:
+        description: 'Create a versioned GitHub Release and sync develop'
+        type: boolean
+        default: false
 
 concurrency:
-  group: github-pages
+  group: eclipse-survivors-production
   cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Verify and deploy game to GitHub Pages
+    name: Verify and deploy the game
+    if: github.ref == 'refs/heads/main' && contains(fromJSON('["vercel", "github-pages", "netlify"]'), inputs.platform)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -20,8 +29,8 @@ jobs:
       pages: write
       id-token: write
     environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      name: ${{ inputs.platform }}
+      url: ${{ steps.pages.outputs.page_url || steps.netlify.outputs.url || vars.VERCEL_PRODUCTION_URL }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,7 +42,7 @@ jobs:
           node-version: '24'
           cache: pnpm
       - name: Validate next release version
-        if: github.event_name == 'push'
+        if: inputs.publish_release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -65,13 +74,16 @@ jobs:
           test -s dist/assets/screenshots/mobile.webp
           test -s dist/assets/screenshots/upgrade.webp
       - name: Disable Jekyll processing
+        if: inputs.platform == 'github-pages'
         run: touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3
+        if: inputs.platform == 'github-pages'
         with:
           path: dist
       # Artifact indexing can lag behind a successful upload. A clean run must
       # expose exactly one github-pages artifact before deploy-pages starts.
       - name: Wait for Pages artifact indexing
+        if: inputs.platform == 'github-pages'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -94,16 +106,45 @@ jobs:
           echo '::error::Pages artifact is still not discoverable.'
           exit 1
       - uses: actions/deploy-pages@v4
-        id: deployment
+        if: inputs.platform == 'github-pages'
+        id: pages
+      - name: Deploy verified build to Vercel
+        if: inputs.platform == 'vercel'
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PRODUCTION_URL: ${{ vars.VERCEL_PRODUCTION_URL }}
+        run: |
+          : "${VERCEL_ORG_ID:?Set VERCEL_ORG_ID}" "${VERCEL_PROJECT_ID:?Set VERCEL_PROJECT_ID}" \
+            "${VERCEL_TOKEN:?Set VERCEL_TOKEN}" "${VERCEL_PRODUCTION_URL:?Set VERCEL_PRODUCTION_URL}"
+          mkdir -p .vercel/output
+          cp -R dist .vercel/output/static
+          printf '{"version":3}\n' > .vercel/output/config.json
+          npx --yes vercel@68 deploy --prebuilt --prod --yes --token "$VERCEL_TOKEN" \
+            --meta "githubCommitSha=$GITHUB_SHA" --meta "githubCommitRef=$GITHUB_REF_NAME"
+      - name: Deploy verified build to Netlify
+        if: inputs.platform == 'netlify'
+        id: netlify
+        shell: bash
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          : "${NETLIFY_AUTH_TOKEN:?Set NETLIFY_AUTH_TOKEN}" "${NETLIFY_SITE_ID:?Set NETLIFY_SITE_ID}"
+          url=$(pnpm --package=netlify-cli@27.19.0 dlx netlify deploy --prod --no-build \
+            --dir dist --site "$NETLIFY_SITE_ID" --message "$GITHUB_SHA" --json | jq -er '.url')
+          echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Verify the public game URL
         env:
-          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          PAGE_URL: ${{ steps.pages.outputs.page_url || steps.netlify.outputs.url || vars.VERCEL_PRODUCTION_URL }}
         run: |
+          bundle=$(grep -o 'src="\./assets/index-[^"]*\.js"' dist/index.html | head -1 | cut -d'"' -f2)
+          test -n "$bundle"
           for attempt in 1 2 3 4 5 6; do
-            # Any Vite shell has id="app"; require the game title and a fetchable hashed bundle.
+            # Require the entry script from this build on the public domain.
             html=$(curl -fsSL "$PAGE_URL") || html=''
-            bundle=$(printf '%s' "$html" | grep -o 'src="\./assets/index-[^"]*\.js"' | head -1 | cut -d'"' -f2)
-            if printf '%s' "$html" | grep -q 'ECLIPSE SURVIVORS' && [ -n "$bundle" ] \
+            if grep -q 'ECLIPSE SURVIVORS' <<<"$html" && grep -qF "$bundle" <<<"$html" \
               && curl -fsSL "${PAGE_URL%/}/${bundle#./}" | grep -q .; then
               echo "Published game verified: $PAGE_URL"; exit 0
             fi
@@ -113,9 +154,9 @@ jobs:
           exit 1
 
   release:
-    name: Publish versioned GitHub Release after deployed v1
+    name: Publish versioned GitHub Release
     needs: deploy
-    if: github.event_name == 'push'
+    if: inputs.publish_release
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -161,7 +202,6 @@ jobs:
   sync-develop:
     name: Merge released main back into develop
     needs: release
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: write

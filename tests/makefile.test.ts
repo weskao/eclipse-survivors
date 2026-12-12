@@ -46,8 +46,10 @@ describe('Makefile development and release shortcuts', () => {
     expect(config).toMatch(/command === 'serve' && raw !== undefined/)
   })
 
-  it('dispatches the existing locked main-branch Pages release workflow', () => {
-    expect(make('deploy')).toContain('gh workflow run release.yml --ref main')
+  it('publishes remote main to Vercel by default and can choose Pages for a release', () => {
+    expect(make('deploy')).toBe(make('publish-vercel'))
+    expect(make('deploy')).toContain('gh workflow run release.yml --ref main -f platform=vercel -f publish_release=false')
+    expect(make('publish-github', 'PUBLISH_RELEASE=true')).toContain('--ref main -f platform=github-pages -f publish_release=true')
     expect(make('deploy')).not.toContain('VITE_ES2_UNLOCKED')
   })
 

@@ -2,7 +2,7 @@
 
 Stack: **Vue 3, TypeScript, Vite, pnpm, Vitest, Canvas 2D**, Node 24. PixiJS 8 draws boss projectile and release VFX only, composited into the Canvas frame (`docs/boss-pixijs-vfx.md`); warnings, hazards, other combat effects and UI stay Canvas-owned. Preserve the stack, existing game art, combat mechanics, accessibility and mobile support, and follow the existing architecture.
 
-**Branches:** work on a dedicated `feature/**` or `fix/**` branch and commit there. `develop` is the integration branch (`--no-ff` merges); a push to `main` deploys GitHub Pages and tags a release. Do not create a PR, merge, or modify `develop` or `main` unless asked.
+**Branches:** work on a dedicated `feature/**` or `fix/**` branch and commit there. `develop` is the integration branch (`--no-ff` merges); the release workflow publishes from `main` to the selected platform and tags a versioned release. Do not create a PR, merge, or modify `develop` or `main` unless asked.
 
 
 ## ES4 inbound merge rule
@@ -30,7 +30,7 @@ make build          # production build with ES4 preview
 VITE_ES4_HALL=0 make build # optional one-off legacy build
 ```
 
-Before merging ES4 into `develop`, review the tracked `.env` default: retain explicit opt-in or set it to `0` until release approval. `make deploy` / `make deploy-pages` still dispatch remote `main`; do not silently redirect the public Pages site to ES4.
+Before merging ES4 into `develop`, review the tracked `.env` default: retain explicit opt-in or set it to `0` until release approval. `make publish-vercel` and `make publish-github` dispatch remote `main` using its own build configuration.
 
 **ES4 permanent talent art:** Use the 72 canonical 192×192 transparent WebP icons, with paths and generation briefs in `docs/es4/hall-art-manifest.md` and the catalog. Use the shared HallGrowthBoard and `vImageShimmer`; no temporary SVG fallback, duplicate image state, or duplicate animation CSS. Keep visual/device acceptance separate from activation.
 

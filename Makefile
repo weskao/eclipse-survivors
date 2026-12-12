@@ -23,7 +23,7 @@ ifdef embers
 dev dev-unlocked phone phone-unlocked: export VITE_ES2_EMBERS := $(embers)
 endif
 
-.PHONY: setup dev dev-art dev-result dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy deploy-pages deploy-netlify help
+.PHONY: setup dev dev-art dev-result dev-unlocked test-unlocked phone phone-unlocked build preview run test typecheck check-release verify deploy publish-github publish-vercel deploy-netlify help
 
 # Install the exact locked dependencies on first use or after a manifest/lockfile change.
 node_modules: package.json pnpm-lock.yaml
@@ -95,12 +95,15 @@ verify: node_modules ## Run unit tests, type checks, build, and release checks
 
 run: verify ## Alias for the complete local verification gate
 
-# Reuse the existing main-only Pages workflow. This does not publish the current feature branch.
-# Requires an authenticated GitHub CLI (gh auth login); calling this is an explicit deploy action.
-deploy: ## Dispatch the existing GitHub Pages verification/deployment workflow on remote main
-	gh workflow run release.yml --ref main
+# Reuse the release workflow on remote main. Requires an authenticated GitHub CLI.
+PUBLISH_RELEASE ?= false
+deploy: publish-vercel ## Publish to Vercel (default)
 
-deploy-pages: deploy ## Alias for make deploy
+publish-vercel: ## Publish remote main to Vercel
+	gh workflow run release.yml --ref main -f platform=vercel -f publish_release=$(PUBLISH_RELEASE)
+
+publish-github: ## Publish remote main to GitHub Pages
+	gh workflow run release.yml --ref main -f platform=github-pages -f publish_release=$(PUBLISH_RELEASE)
 
 # Deploys the local working tree (any branch) after the full gate; auth comes from `netlify login`.
 NETLIFY_SITE ?= eclipse-survivors.netlify.app
