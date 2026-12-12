@@ -193,17 +193,14 @@ const achievementArt: Record<string, string> = {
         :aria-labelledby="'es2MonsterCategory-' + collection.id">
         <p v-if="collection.id === 'evolved'" class="es2-es5-catalog-note" data-es5-catalog-note>{{ t('ES5 專屬進化形態，圖鑑與戰鬥使用同一套角色美術。在進化魔物 D2 遠征擊倒後收錄。') }}</p>
         <div class="es2-archive-grid">
-          <Es2ArchiveCard v-for="mob in collection.cards" :key="mob.id" :class="{ 'es2-locked': !mob.available }"
-            :data-monster-entry="mob.id" :title="t(mob.available ? mob.label : '???')" :detail-id="mob.available ? 'monster:' + mob.id : undefined" @open="open">
+          <Es2ArchiveCard v-for="mob in collection.cards" :key="mob.id"
+            :data-monster-entry="mob.id" :title="t(mob.label)" :unknown-message="mob.available ? undefined : t('尚未遭遇')"
+            :detail-id="'monster:' + mob.id" @open="open">
             <template #art>
-              <template v-if="mob.available">
-                <Es5ChapterBossPortrait v-if="isChapterBoss(mob.id)" :id="mob.id" :label="mob.label" />
-                <Es2MonsterPortrait v-else :id="mob.id" :label="mob.label" />
-              </template>
-              <span v-else class="es2-archive-glyph" aria-hidden="true">?</span>
+              <Es5ChapterBossPortrait v-if="isChapterBoss(mob.id)" :id="mob.id" :label="mob.label" />
+              <Es2MonsterPortrait v-else :id="mob.id" :label="mob.label" />
             </template>
-            <p v-if="!mob.available">{{ t('尚未遭遇') }}</p>
-            <small v-else-if="mob.preview">{{ t('試玩預覽 · 未計擊倒') }}</small>
+            <small v-if="mob.preview">{{ t('試玩預覽 · 未計擊倒') }}</small>
             <small v-else>{{ t('擊倒') }} {{ mob.count }}</small>
           </Es2ArchiveCard>
         </div>
@@ -264,13 +261,12 @@ const achievementArt: Record<string, string> = {
           <HeroActiveSummary :hero-id="id" show-hero />
         </button>
       </div>
-      <div class="es2-archive-grid"><Es2ArchiveCard v-for="ability in entries.abilities" :key="ability.id" :class="{ 'es2-locked': !ability.discovered }"
-        :title="t(ability.discovered ? ability.title : '???')" :detail-id="ability.discovered ? 'skill:' + ability.id : undefined" @open="open">
+      <div class="es2-archive-grid"><Es2ArchiveCard v-for="ability in entries.abilities" :key="ability.id"
+        :title="t(ability.title)" :unknown-message="ability.discovered ? undefined : t('尚未覺醒')"
+        :detail-id="'skill:' + ability.id" @open="open">
         <template #art>
-          <img v-if="ability.discovered" :src="skillImageSrc(ability.id)" :alt="t('{name} 技能插畫', { name: t(ability.title) })" loading="lazy" decoding="async" />
-          <span v-else class="es2-archive-glyph">{{ ability.icon }}</span>
+          <img :src="skillImageSrc(ability.id)" :alt="t('{name} 技能插畫', { name: t(ability.title) })" loading="lazy" decoding="async" />
         </template>
-        <p v-if="!ability.discovered">{{ t('尚未覺醒') }}</p>
       </Es2ArchiveCard></div>
     </section>
     <section v-else-if="view === 'achievements'" class="es2-archive-section" :aria-label="t('成就')">

@@ -12,7 +12,7 @@ import Es2Archive from './Es2Archive.vue'
 let board: VueWrapper | undefined
 afterEach(() => { board?.unmount(); board = undefined; vi.unstubAllGlobals(); document.body.innerHTML = '' })
 
-function setup(view: 'relics' | 'skills' | 'achievements') {
+function setup(view: 'relics' | 'skills' | 'achievements' | 'monsters') {
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: true }))
   const profile = emptyProfile()
   profile.discoveredAbilities = ['damage']
@@ -66,6 +66,32 @@ describe('shared illustrated archive dossiers', () => {
     const wrapper = setup('skills')
     await wrapper.get(`[data-es2-context-card="active-skill:${id}"]`).trigger('click')
     expect(preview()?.getAttribute('src')).toBe(resolveHeroActiveArt(id, getHeroActiveDefinition(id).specialIconSrc).reducedMotionSrc)
+  })
+
+  it('uses the same concealed art and name for every undiscovered skill as for an unknown monster', async () => {
+    const wrapper = setup('skills')
+    const abilities = wrapper.findAll('.es2-archive-grid .es2-locked')
+    expect(abilities.length).toBeGreaterThan(1)
+    for (const card of abilities) {
+      const glyph = card.get('.es2-archive-art > .es2-archive-glyph')
+      expect(glyph.text()).toBe('?')
+      expect(glyph.attributes('aria-hidden')).toBe('true')
+      expect(card.get('strong').text()).toBe('???')
+      expect(card.get('p').text()).toBe('尚未覺醒')
+      expect(card.find('img, [data-es2-card-info]').exists()).toBe(false)
+      expect(card.attributes('tabindex')).toBeUndefined()
+      expect(card.attributes('data-es2-context-card')).toBeUndefined()
+      await card.trigger('keydown', { key: 'Enter' })
+      await card.trigger('click')
+      expect(dialog()).toBeNull()
+    }
+    expect(wrapper.get('[data-es2-context-card="skill:damage"] img').attributes('src')).toBeTruthy()
+    await wrapper.setProps({ view: 'monsters' })
+    const monster = wrapper.get('[data-monster-entry="slime"]')
+    expect(monster.get('.es2-archive-art > .es2-archive-glyph').text()).toBe('?')
+    expect(monster.get('.es2-archive-glyph').attributes('aria-hidden')).toBe('true')
+    expect(monster.get('strong').text()).toBe('???')
+    expect(monster.get('p').text()).toBe('尚未遭遇')
   })
 
   it('does not expose unknown relics or undiscovered abilities', async () => {
