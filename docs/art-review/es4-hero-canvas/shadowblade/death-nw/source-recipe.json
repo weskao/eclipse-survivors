@@ -1,0 +1,127 @@
+{
+  "heroId": "shadowblade",
+  "pose": "death",
+  "direction": 5,
+  "scale": 0.232,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-nw/sources/nw-death-0-native-padded.png",
+      "sha256": "5e3eaf14deb42219a160453be8f0386459dab56176b25656f2929d029f2432dd"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-nw/sources/nw-death-1-native-padded.png",
+      "sha256": "2917135ce556b3953ba2c96bd7957cd059d37c73cc38a5fdf74d623df9fad1d1"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        665,
+        608
+      ],
+      "anchor": [
+        241,
+        563
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        665,
+        0,
+        665,
+        608
+      ],
+      "anchor": [
+        227,
+        562
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        608,
+        665,
+        608
+      ],
+      "anchor": [
+        233,
+        543
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        665,
+        608
+      ],
+      "anchor": [
+        245,
+        542
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        665,
+        0,
+        665,
+        608
+      ],
+      "anchor": [
+        223,
+        543
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        665,
+        608,
+        665,
+        608
+      ],
+      "anchor": [
+        202,
+        544
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        608,
+        665,
+        608
+      ],
+      "anchor": [
+        242,
+        522
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        665,
+        608,
+        665,
+        608
+      ],
+      "anchor": [
+        216,
+        526
+      ]
+    }
+  ]
+}

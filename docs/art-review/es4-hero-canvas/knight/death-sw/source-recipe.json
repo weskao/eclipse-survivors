@@ -1,0 +1,131 @@
+{
+  "heroId": "knight",
+  "pose": "death",
+  "direction": 3,
+  "scale": 0.251,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/death-sw/sources/sw-death-open-original.png",
+      "sha256": "c20c991bd06410d7e618432dfbc5de83859dc1f6d57872df78d7083d44c8551e"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/death-sw/sources/sw-death-transition-normalized.png",
+      "sha256": "a5457e5df31b98dd519142e21d7107b6fa3e83ff899b2e44bcccdb768d5da648"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/death-sw/sources/sw-death-settle-original.png",
+      "sha256": "5cf9a4af445c624dee79d91105a3cf11a302e1b37abe190023a9574899426e51"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        630,
+        623
+      ],
+      "anchor": [
+        341,
+        537
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        630,
+        0,
+        631,
+        623
+      ],
+      "anchor": [
+        291,
+        539
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        611,
+        477
+      ],
+      "anchor": [
+        281,
+        453
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        611,
+        0,
+        611,
+        477
+      ],
+      "anchor": [
+        281,
+        453
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        0,
+        630,
+        623
+      ],
+      "anchor": [
+        301,
+        522
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        630,
+        0,
+        631,
+        623
+      ],
+      "anchor": [
+        281,
+        522
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        0,
+        623,
+        630,
+        624
+      ],
+      "anchor": [
+        302,
+        522
+      ]
+    },
+    {
+      "source": 2,
+      "rect": [
+        630,
+        623,
+        631,
+        624
+      ],
+      "anchor": [
+        281,
+        522
+      ]
+    }
+  ]
+}

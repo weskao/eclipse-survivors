@@ -1,7 +1,12 @@
 # ES4 enemy rig: physical-phone acceptance
 
-This is a test procedure, not a sign-off. Test the recorded commit on real iOS
-Safari and real Android Chrome. Browser device emulation does not count.
+**Status for this approval (2026-12-11): accepted by owner waiver; not run.**
+Wes4 waived the manual handset acceptance checks for the 20 approved
+[monster assets](acceptance.md). Do not schedule or request these tests for
+this approval. No iOS Safari or Android Chrome measurements or visual results
+were recorded. This guide is retained only for future optional measurements;
+if used, test the recorded commit on real devices. Browser emulation does not
+count as handset evidence.
 
 1. Check out `feature/es4-adventurer-hall-skill-ecosystem` and record `git rev-parse HEAD`.
    Connect the phone and dev computer to the same trusted Wi-Fi, then run
@@ -152,6 +157,6 @@ device and is discarded when dismissed or reloaded.
 |---|---|---|---|---|---|
 | | | | | | |
 
-Stop the LAN server with Ctrl+C. Before enabling candidate assets in production,
-attach both device results to the exact revision and record explicit art approval.
-Keep candidates DEV-only if required evidence is missing.
+Stop the LAN server with Ctrl+C. For a future measurement, attach the device
+results to the exact serving revision. For the December 11 approval, do not
+fill the empty result table with assumed passes or use it as a release gate.

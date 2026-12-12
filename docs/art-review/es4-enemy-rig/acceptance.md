@@ -20,7 +20,7 @@ Scope: five ordinary enemies and ten Faction enemies. This does not approve or c
 | Berserker | 600px cell, 6 native frames | Batch 02 | Berserker |
 | Crystal Sentinel | 600px cell, 6 native frames | Authored face repair; Batch 02 fallback | Crystal Sentinel, optional animation |
 
-Generated / converted files are listed per cell in the asset manifests. Provenance, runtime SVG exclusions and density with actual game sizes are described in [WebP migration](../../es4/enemy-webp-audit.md), [art census](faction-art-census.md), [dossier manifest](../../../src/assets/es2/production/skills/enemy-dossier/manifest.json), and the candidate manifests beside each asset. The names above describe fully decoded source cells, not the physical handset pixel ratio. A candidate sprite entering DEV is not a final art approval.
+Generated / converted files are listed per cell in the asset manifests. Provenance, runtime SVG exclusions and density with actual game sizes are described in [WebP migration](../../es4/enemy-webp-audit.md), [art census](faction-art-census.md), [dossier manifest](../../../src/assets/es2/production/skills/enemy-dossier/manifest.json), and the candidate manifests beside each asset. The names above describe fully decoded source cells, not the physical handset pixel ratio. The approval below applies only to the pinned files.
 
 ## What was checked
 
@@ -31,14 +31,22 @@ Generated / converted files are listed per cell in the asset manifests. Provenan
 - `scripts/es4-bat-living-browser-qa.mjs`: Chromium and WebKit confirmed the 1382×1138 candidate on the live actor, the existing death atlas at defeat, canonical fallback on a blocked source and pixel-identical Reduced Motion. The observed flight-eye shift through dynamic poses was at most 1.42 game pixels.
 - `scripts/es4-golem-living-browser-qa.mjs`: Chromium and WebKit rendered the artwork in Battle. Forced request failure retained original Golem; a real kill painted its preferred death atlas; Reduced Motion output was unchanged in each engine and six poses kept feet within one game pixel of the original baseline.
 - `scripts/es4-monster-catalog-browser-qa.mjs`: Chromium and WebKit desktop, portrait and landscape decoded actual attack WebPs for all 15 identities in the real archive and dossiers; The initial six distinct animated WebPs had a static Reduced Motion route. A later archive-motion layer supplies animated alternatives for all 15 enemy skills; the stills remain the identity fallback. The latest Chromium archive passed all 15 animated sources in the real dialogs. The DEV portrait also uses the same first cell or living still as Battle for all ten replacement identities; deliberately malformed Bat, Golem and Phantom proofs verified their original per-character fallback in both engines. The game keeps exact per-identity discovery records and uses shared Shimmer rather than a separate loader framework.
-- DEV faction defeat warm-up starts at most two atlas loads/decodes at once. A failed face repair tries the same-character Batch 02 atlas in the same slot. The queue still warms all ten candidates and does not reduce total download size or memory once all ten have decoded. A visible defeat keeps its first drawn source for the rest of that fall; a late atlas starts with a later actor instead of replacing the current body. The production path does not request these assets.
+- DEV faction defeat warm-up starts at most two atlas loads/decodes at once. A failed face repair tries the same-character Batch 02 atlas in the same slot. The queue still warms all ten candidates and does not reduce total download size or memory once all ten have decoded. A visible defeat keeps its first drawn source for the rest of that fall; a late atlas starts with a later actor instead of replacing the current body. The release path instead requests only the approved atlas of a visible species, at most two at once; it does not request the older DEV fallback.
 - Ordinary enemy defeats also keep their first drawn source. A legacy fallback already on screen is not replaced if the existing preferred atlas becomes ready mid-fall; an actor defeated afterward can use that atlas. Reduced Motion and boss rendering are unchanged.
 - [Living motion benchmark](living-motion.md): 130 preloaded actors with a reproducible Canvas submission workload on both engines. Relative timing is mixed by browser and size; it is not end-to-end frame rate or mobile hardware evidence.
 
-## Exact assets pending art review
+## Exact art assets approved for release
 
-These 20 preferred DEV files are pending review, not approved: ten living and ten
-defeat assets across 12 identities. Each linked Git blob ID matched both the
+**Owner decision, 2026-12-11 20:23 Taipei (UTC+08:00):** Wes4 approved
+the 20 exact preferred files below (ten living and ten defeat across 12
+identities). The owner accepted the related manual acceptance checks by waiver
+and asked not to run them again, including physical iOS Safari and Android
+Chrome. This closes the manual acceptance gate; no handset runs, timings, or
+measurements are claimed. Remaining engineering acceptance decisions are
+delegated to the maintainer handling this branch. The subsequent engineering change admits those exact bytes to the
+feature branch build; this is not a public deployment.
+
+Each linked Git blob ID matched both the
 [attack/defeat reel source](https://github.com/weskao/eclipse-survivors/tree/1355ca780a50dc2af977da2b5808a20f459b416a) and the
 [hit/recovery reel source](https://github.com/weskao/eclipse-survivors/tree/53cf8420a1b6c25e86c8a5bdea30655d6629e191) at
 [`4ab5d98`](https://github.com/weskao/eclipse-survivors/tree/4ab5d980e659d7bc131d007ebe29754747a08150).
@@ -72,23 +80,26 @@ these preferred files:
 - phantom: [`50f00d064fd62b9c994b342c91bdbebce00279d6`](../../../src/assets/es3/production/enemies/candidates/faction-death-batch-02/phantom-death-candidate@3x.webp)
 - shadow-assassin: [`3f0610716c635c9d6364984ab1f0e46ce82bfe80`](../../../src/assets/es3/production/enemies/candidates/faction-death-batch-02/shadow-assassin-death-candidate@3x.webp)
 
-Keep the current production block in place until art decisions and both physical
-phone results are recorded. If later authorized to enable reviewed assets,
-admit only the exact reviewed bytes explicitly approved for release, not the
-DEV glob. If a promoted face repair fails, the same-species canonical defeat
-pose must remain visible for that actor, not the excluded Batch 02 atlas.
-The [release byte blocklist](../../../scripts/es4-enemy-release-blocklist.json)
-rejects exact copies of all 25 files in the built output, even with renamed or
-nested output paths. Its fingerprints are separate from the DEV loader paths.
-Any future promotion may lift the block only for the exact approved preferred
-bytes; keep all five excluded fallback fingerprints blocked. Before enabling a
-promoted repair, block its request in the built preview and verify the canonical
-pose through the fall and that no excluded asset is requested.
+## Release boundary
+On this branch, `make preview` uses the release build. The ten approved living
+assets are used in ordinary Battle (with existing animation and hitboxes) and
+the matching Catalog portraits. Ten approved faction defeat atlases are
+requested only for visible living species during play. There is no QA query
+parameter or experimental rig dependency. Reduced Motion keeps the previous
+still path and does not request these battle textures. Heroes, bosses,
+combat rules and public deployment are unchanged.
 
-## Release boundary and open checks
-See the [physical-phone acceptance procedure](phone-acceptance.md) for the repeatable iOS and Android check.
+The [release byte manifest](../../../scripts/es4-enemy-release-blocklist.json)
+requires all 20 exact approved bytes in the built output and rejects the five
+excluded fallbacks regardless of filename or folder. A near-match filename
+does not admit changed art. If the preferred defeat atlas fails to load,
+decode or validate its grid, the same species' canonical body/master animates
+the entire fall. The first drawn source is pinned through defeat even if its
+preferred atlas arrives mid-fall. The five excluded Batch 02 files may only
+be requested by the DEV diagnostic path.
 
-Production already uses the original five preferred legacy deaths and the lossless attack, hit and Frost Wraith WebP migrations. Dossier illustrations are shipped via the existing resolver. The new DEV living and Faction death candidates remain excluded by the build/asset gate. Production enablement requires resolved per-species face/identity issues, complete visual transition checks, and appropriate performance/device evidence. No handset temperatures, battery, GPU memory or physical-device frame rates have been measured. Older branch or canceled workflows are not passing evidence; compare exact current CI.
+The [physical-phone procedure](phone-acceptance.md) is optional and not
+required for this approval. No physical-device measurements are claimed.
 
 The eight candidate textures would occupy about 99.4 MiB as uncompressed RGBA if all are decoded, excluding browser/GPU overhead and canonical fallback art. This is a dimensions-derived budget, not measured actual GPU memory. The candidate lifetime is scoped to visible encounters; leaving Battle or unmounting clears application-owned references and invalidates late completions.
 

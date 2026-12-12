@@ -1,0 +1,127 @@
+{
+  "heroId": "shadowblade",
+  "pose": "death",
+  "direction": 3,
+  "scale": 0.232,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-sw/sources/sw-death-0-native-padded.png",
+      "sha256": "05299baa1843945e7b20d71986cd10b4ff6cff8398f05f9b2c8036592b970026"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-sw/sources/sw-death-1-native-padded.png",
+      "sha256": "920e37a8d449bb3273ffb4b815065323d799be7bb55f6c40e8c2c666cb681cd5"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        640,
+        648
+      ],
+      "anchor": [
+        217,
+        627
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        640,
+        0,
+        640,
+        648
+      ],
+      "anchor": [
+        202,
+        619
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        648,
+        640,
+        648
+      ],
+      "anchor": [
+        236,
+        579
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        661,
+        632
+      ],
+      "anchor": [
+        205,
+        600
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        661,
+        0,
+        661,
+        632
+      ],
+      "anchor": [
+        189,
+        600
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        632,
+        661,
+        632
+      ],
+      "anchor": [
+        217,
+        574
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        640,
+        648,
+        640,
+        648
+      ],
+      "anchor": [
+        211,
+        580
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        661,
+        632,
+        661,
+        632
+      ],
+      "anchor": [
+        194,
+        574
+      ]
+    }
+  ]
+}

@@ -28,7 +28,7 @@ assert.ok(oneProfile === undefined || ['desktop','portrait'].includes(oneProfile
 const adaptive = process.env.ES4_CANVAS_Q_ADAPTIVE_ROUTE === '1'
 const sourceObservation = process.env.ES4_CANVAS_Q_SOURCE_TRACE === '1'
 const reactiveRoute = adaptive && process.env.ES4_CANVAS_Q_REACTIVE_ROUTE === '1'
-const warmWindow = reactiveRoute && requireStableAim && hero==='spirit-summoner' && heading==='w' &&
+const warmWindow = reactiveRoute && requireStableAim && hero==='spirit-summoner' && ['n','w'].includes(heading) &&
   process.env.ES4_CANVAS_Q_REAL_PAUSE_WINDOW === '1'
 const gripJob = ordinaryQRealGrip(hero,adaptive && process.env.ES4_CANVAS_Q_REAL_GRIP==='1')
 const expedition = process.env.ES4_CANVAS_Q_EXPEDITION ?? 'quick'

@@ -1,0 +1,127 @@
+{
+  "heroId": "wizard",
+  "pose": "death",
+  "direction": 6,
+  "scale": 0.224,
+  "referenceSha256": "31ae1fe299412d132405fd617748ccde3b8d2e14eb0cb5ab74ac1b5e2dc8a0b5",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/death-n/sources/n-death-open-exterior-pad.png",
+      "sha256": "43579cd89d2fd6ab84457c6b97dac69c8e18a4b049a9b0dbb6a62f3463d6a4e6"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/wizard/death-n/sources/n-death-settle-normalized.png",
+      "sha256": "36f7ea4b52f0722089522c686aed7cd0f039f16e902d1485f40c9a2b966daa05"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        615,
+        672
+      ],
+      "anchor": [
+        310,
+        628
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        615,
+        0,
+        616,
+        672
+      ],
+      "anchor": [
+        282,
+        627
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        672,
+        615,
+        672
+      ],
+      "anchor": [
+        290,
+        625
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        615,
+        672,
+        616,
+        672
+      ],
+      "anchor": [
+        261,
+        625
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        754,
+        689
+      ],
+      "anchor": [
+        365,
+        629
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        754,
+        0,
+        754,
+        689
+      ],
+      "anchor": [
+        316,
+        630
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        689,
+        754,
+        690
+      ],
+      "anchor": [
+        370,
+        629
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        754,
+        689,
+        754,
+        690
+      ],
+      "anchor": [
+        319,
+        630
+      ]
+    }
+  ]
+}

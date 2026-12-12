@@ -79,7 +79,7 @@ import { createPixiVfxBridge, type PixiVfxBridge, type PixiVfxStats } from './re
 import { bossRigCandidateIdFor, supportsBossP2ArtQa, type BossRigCandidateId } from './render/pixi-vfx/boss-rig'
 import { createFactionBridge } from './content/enemies/integration'
 import { ENEMY_DEFINITIONS, type FactionKind } from './content/enemies/definitions'
-import { loadFactionDeathReviewArt, loadFactionVariantReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
+import { armApprovedFactionDefeats, loadFactionDeathReviewArt, loadFactionVariantReviewArt, loadProductionFactionArt } from './render/es2/production-factions'
 import { directionalAnimationsEnabled, loadProductionHeroes } from './render/es2/production-heroes'
 import { HERO_SPECIAL_ANIMATION_SECONDS, markHeroSpecialAnimation, peekHeroBodyDirection, peekHeroSpecialVisualDirection, peekHeroVisualPose, readHeroSpecialAimDirection, sampleHeroAttackPrep, type HeroAnimation, type HeroPose } from './render/animation'
 import { peekHeroCanvasTerminalFacing, type HeroCanvasTerminalFacing } from './render/characters'
@@ -2552,6 +2552,7 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
           : new URLSearchParams(window.location.search).get('es2BossMotionQa') === '1')
         : false,
     )
+    let disposeApprovedFactionDefeats: (() => void) | undefined
     let primeFactionDefeatReview: (() => void) | undefined
     if (factions) {
       assets.factions = factions
@@ -2584,6 +2585,7 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
       }
       if (factions) {
         assets.factionArtwork = loadProductionFactionArt()
+        if (import.meta.env.PROD) disposeApprovedFactionDefeats = armApprovedFactionDefeats(assets.factionArtwork)
         if (localEs5Host && opts.screeningVariantShare) {
           audio.prepareEs5VariantAudio?.()
           evolvedReadiness = loadFactionVariantReviewArt(assets.factionArtwork).then(() => {
@@ -2594,7 +2596,7 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
             return false
           })
         }
-        if (import.meta.env.DEV && automaticBattleRigsQa()) {
+        if (import.meta.env.PROD || (import.meta.env.DEV && automaticBattleRigsQa())) {
           const factionArtwork = assets.factionArtwork
           void import('./render/es2/faction-living-review').then(({ armFactionLivingReviewRequests }) => {
             if (!unmounted) factionLivingReviewControls = armFactionLivingReviewRequests(factionArtwork)
@@ -2687,6 +2689,7 @@ export function createEngine(opts: { audio?: AudioSystem; hostOwnsAudio?: boolea
       bossRigQaFrame = null
       enemyRigQa = undefined
       if (import.meta.env.DEV) phoneArtObserver = undefined
+      disposeApprovedFactionDefeats?.()
       factionLivingReviewControls?.dispose()
       factionLivingReviewControls = undefined
       stagedEnemyCoverageQa = undefined

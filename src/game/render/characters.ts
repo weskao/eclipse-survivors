@@ -215,7 +215,7 @@ function drawPoseAccents(
   }
 }
 
-export function drawMobBody(ctx: Ctx2D, s: GameState, e: Mob, img: Drawable, sx: number, sy: number, reduced = false): void {
+export function drawMobBody(ctx: Ctx2D, s: GameState, e: Mob, img: Drawable, sx: number, sy: number, reduced = false, dx = 0, dy = 0): void {
   if (reduced || e.hp <= 0) { ctx.drawImage(img, -sx / 2, -sy + 4, sx, sy); return }
   const a = e.visualPhase ?? (e.phase || s.worldClock)
   if (e.type === 'slime') {
@@ -248,7 +248,7 @@ export function drawMobBody(ctx: Ctx2D, s: GameState, e: Mob, img: Drawable, sx:
     }
     applyEnemyRecoil(ctx, Math.max(0, e.hit) * 1.5, e.kx, e.ky, enemyWeight(e.type), false)
   }
-  ctx.drawImage(img, -sx / 2, -sy + 4, sx, sy)
+  ctx.drawImage(img, -sx / 2 + dx, -sy + 4 + dy, sx, sy)
 }
 
 const DIMS: Record<string, [number, number]> = {
@@ -553,11 +553,14 @@ export function drawCharacter(
         if (painted) productionBoss.reportRenderer?.(rigPainted ? 'pixi-rig' : bossMotionPainted ? 'motion-reference' : 'phase-atlas',
           rigPainted ? rigSize : undefined)
       }
+      const native = !painted && !reducedMotion && mob.hp > 0 &&
+        (import.meta.env.PROD || (import.meta.env.DEV && !!enemyRig))
+        ? mob.type === 'golem' ? golemLivingReviewImage()
+          : mob.type === 'bat' ? batLivingReviewImage() : undefined : undefined
+      const dx = native ? sx * (mob.type === 'bat' ? BAT_FLIGHT_DX : GOLEM_FOOT_DX) : 0
+      const dy = native ? sy * (mob.type === 'bat' ? BAT_FLIGHT_DY : GOLEM_FOOT_DY) : 0
       if (!painted && import.meta.env.DEV && enemyRig && !reducedMotion && (mob.type !== 'boss' || !productionBoss)) {
-        // Only living native-art candidates in the automatic DEV rig may use the new skins.
-        // Death, Reduced Motion, refused meshes and ordinary Battle retain their exact art paths.
-        const native = mob.hp <= 0 ? undefined : mob.type === 'golem' ? golemLivingReviewImage()
-          : mob.type === 'bat' ? batLivingReviewImage() : undefined
+        // The experimental DEV mesh is separate from approved release art.
         const rigImage = native && tint ? cachedMobTint(native, tint, sx, sy, tintCache) : native ?? drawable
         const sourceW = 'naturalWidth' in rigImage ? rigImage.naturalWidth : rigImage.width
         const sourceH = 'naturalHeight' in rigImage ? rigImage.naturalHeight : rigImage.height
@@ -567,13 +570,17 @@ export function drawCharacter(
         }
         painted = enemyRig.draw(ctx, mob, { kind: mob.type, clock: s.worldClock, state: mob.ai?.state, hit: mob.hit,
           direction: mob.kx, attackX: mob.type === 'boss' ? undefined : mob.ai?.dirX, death: mob.hp <= 0 ? 1 - (mob.deathVisual ?? 0) / (mob.deathVisualTotal ?? .28) : 0 },
-        rigImage, 0, 0, sourceW, sourceH, -sx / 2 + (native ? sx * (mob.type === 'bat' ? BAT_FLIGHT_DX : GOLEM_FOOT_DX) : 0),
-        -sy + 4 + (native ? sy * (mob.type === 'bat' ? BAT_FLIGHT_DY : GOLEM_FOOT_DY) : 0), sx, sy)
+        rigImage, 0, 0, sourceW, sourceH, -sx / 2 + dx, -sy + 4 + dy, sx, sy)
         if (native && tint) ctx.restore()
         if (import.meta.env.DEV) nativePainted = painted && !!native
       }
       if (!painted) {
-        drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)
+        const released = import.meta.env.PROD ? native : undefined
+        if (released) {
+          const tinted = tint ? cachedMobTint(released, tint, sx, sy, tintCache) : released
+          if (tint) ctx.filter = tinted === released ? tint : 'none'
+          drawMobBody(ctx, s, mob, tinted, sx, sy, false, dx, dy)
+        } else drawMobBody(ctx, s, mob, drawable, sx, sy, reducedMotion)
         if (mob.type === 'boss') productionBoss?.reportRenderer?.('fallback-sprite')
       }
       if (defeatingMob && source && !defeatSource) mobDefeatSources.set(defeatingMob, { fallback: source })

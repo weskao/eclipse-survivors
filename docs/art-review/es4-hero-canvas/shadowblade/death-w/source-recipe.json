@@ -1,0 +1,127 @@
+{
+  "heroId": "shadowblade",
+  "pose": "death",
+  "direction": 4,
+  "scale": 0.218,
+  "referenceSha256": "31d59cd698560cda6a3913b58b8ae6e0ffb9cf99043028b77a7d8b68cca94a45",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-w/sources/w-death-open-original.png",
+      "sha256": "bbd4dbe71b15484fd68f2e8a85b1ad9b780e0586f1b36751fc06bc013346ce5f"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/shadowblade/death-w/sources/w-death-settle-original.png",
+      "sha256": "383567b5219b7dd20320e562570ed3cff3185225552c2bd25b87d18ec664fd2e"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        630,
+        623
+      ],
+      "anchor": [
+        262,
+        592
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        630,
+        0,
+        631,
+        623
+      ],
+      "anchor": [
+        255,
+        590
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        623,
+        630,
+        624
+      ],
+      "anchor": [
+        260,
+        582
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        630,
+        623,
+        631,
+        624
+      ],
+      "anchor": [
+        259,
+        582
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        278,
+        529
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        276,
+        530
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        279,
+        526
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        276,
+        526
+      ]
+    }
+  ]
+}

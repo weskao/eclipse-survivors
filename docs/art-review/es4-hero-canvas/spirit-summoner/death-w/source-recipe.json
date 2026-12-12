@@ -1,0 +1,127 @@
+{
+  "heroId": "spirit-summoner",
+  "pose": "death",
+  "direction": 4,
+  "scale": 0.239,
+  "referenceSha256": "97fc013924c35f5a7157f0cf1cf3b6ecf6f0340fa4e2063e63de4354a7727e7c",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": true,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/death-w/sources/w-death-opening-original.png",
+      "sha256": "8d17476fff65b7969e47680d4f7214ad14dcb20fd3680205df1253141fd92b32"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/spirit-summoner/death-w/sources/w-death-settle-separated-original.png",
+      "sha256": "0e3e47e4298ecefe9b1d2c7202f5a7a298e0f47eabe235da4fd22f0194a2daba"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        284,
+        576
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        237,
+        576
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        251,
+        540
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        197,
+        538
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        300,
+        468
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        768,
+        0,
+        768,
+        512
+      ],
+      "anchor": [
+        290,
+        466
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        305,
+        457
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        768,
+        512,
+        768,
+        512
+      ],
+      "anchor": [
+        299,
+        453
+      ]
+    }
+  ]
+}
