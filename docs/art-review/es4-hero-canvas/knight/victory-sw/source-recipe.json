@@ -1,0 +1,127 @@
+{
+  "heroId": "knight",
+  "pose": "victory",
+  "direction": 3,
+  "scale": 0.247,
+  "referenceSha256": "01dcd87d2f1ae74c6b17e58486178c67e58061e041cfc7103cb2ef731cfc98b2",
+  "pageGutter": 2,
+  "outerAlphaFloor": 8,
+  "compactGrid": false,
+  "compactColumns": 2,
+  "sources": [
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/victory-sw/sources/sw-victory-release-original.png",
+      "sha256": "3189d7fe4b5e4296f3d03d4ef10fb66e56fa47229c3ecbfa9847caa3e8d75c1e"
+    },
+    {
+      "file": "docs/art-review/es4-hero-canvas/knight/victory-sw/sources/sw-victory-recovery-original.png",
+      "sha256": "512260e417e4f09273721b65da2bc9597ef2f4e192f766cdb9913982495e14e8"
+    }
+  ],
+  "frames": [
+    {
+      "source": 0,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        316,
+        551
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        316,
+        551
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        316,
+        552
+      ]
+    },
+    {
+      "source": 0,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        316,
+        552
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        314,
+        553
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        0,
+        656,
+        599
+      ],
+      "anchor": [
+        295,
+        553
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        0,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        315,
+        554
+      ]
+    },
+    {
+      "source": 1,
+      "rect": [
+        656,
+        599,
+        656,
+        600
+      ],
+      "anchor": [
+        296,
+        554
+      ]
+    }
+  ]
+}
